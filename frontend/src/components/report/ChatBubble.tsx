@@ -1,12 +1,17 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Quote } from '../../types';
+import { MOTION_DURATIONS, MOTION_EASE } from '../../motion';
 
 interface ChatBubbleProps {
   quote: Quote;
   isMe: boolean;
+  delay?: number;
 }
 
-export const ChatBubble: React.FC<ChatBubbleProps> = ({ quote, isMe }) => {
+export const ChatBubble: React.FC<ChatBubbleProps> = ({ quote, isMe, delay = 0 }) => {
+  const shouldReduceMotion = useReducedMotion();
+
   const formatTime = (ts: string) => {
     try {
       const date = new Date(ts);
@@ -18,7 +23,17 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ quote, isMe }) => {
   };
 
   return (
-    <div className={`flex flex-col my-1 max-w-[90%] sm:max-w-[85%] ${isMe ? 'self-end items-end' : 'self-start items-start'}`}>
+    <motion.div
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{
+        duration: MOTION_DURATIONS.base,
+        ease: MOTION_EASE,
+        delay: shouldReduceMotion ? 0 : delay,
+      }}
+      className={`flex flex-col my-1 max-w-[90%] sm:max-w-[85%] ${isMe ? 'self-end items-end' : 'self-start items-start'}`}
+    >
       <div
         className={`px-3.5 py-2.5 sm:px-4 sm:py-3 leading-normal ${
           isMe
@@ -36,6 +51,6 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ quote, isMe }) => {
           {formatTime(quote.ts)}
         </span>
       </div>
-    </div>
+    </motion.div>
   );
 };

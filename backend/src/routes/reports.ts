@@ -211,11 +211,26 @@ reportsRouter.get('/', requireAuth, async (req: AuthenticatedRequest, res: Respo
         stage: true,
         participants: true,
         dateRange: true,
+        periods: true,
+        monthly: true,
         createdAt: true,
       },
     });
 
-    return res.status(200).json(reports);
+    const summaries = reports.map(({ periods, monthly, ...rest }) => {
+      let toneSeries: (number | null)[] = [];
+      if (Array.isArray(periods) && periods.length > 0) {
+        toneSeries = (periods as any[]).map((p) => (typeof p?.tone === 'number' ? p.tone : null));
+      } else if (Array.isArray(monthly) && monthly.length > 0) {
+        toneSeries = (monthly as any[]).map((m) => (typeof m?.closeness === 'number' ? m.closeness : null));
+      }
+      return {
+        ...rest,
+        toneSeries,
+      };
+    });
+
+    return res.status(200).json(summaries);
   } catch (err) {
     next(err);
   }
