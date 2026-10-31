@@ -64,7 +64,7 @@ export const SettingsPage: React.FC = () => {
           Settings
         </h1>
         <p className="text-sm sm:text-base text-[#5A5873] mt-1.5 sm:mt-2">
-          Manage your account credentials, saved reports, and data.
+          Your account, saved reports, and delete controls — all in one spot.
         </p>
       </div>
 
@@ -75,7 +75,7 @@ export const SettingsPage: React.FC = () => {
           Signed in as <strong className="text-[#1C1A33] font-semibold break-all">{user?.email}</strong>
         </div>
         <div className="text-xs sm:text-sm text-[#5A5873] bg-[#F1EDFF] p-3.5 sm:p-4 rounded-xl mt-1">
-          Password updates are currently handled via account support.
+          Need a password reset? Reach out to support for now.
         </div>
       </section>
 
@@ -105,7 +105,7 @@ export const SettingsPage: React.FC = () => {
         <div>
           <button
             onClick={() => setShowDeleteAccountModal(true)}
-            className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 bg-[#B42318] hover:bg-[#901c13] text-white text-sm font-semibold rounded-full transition-colors duration-150 shadow-sm flex items-center justify-center"
+            className="btn-chunky-danger w-full sm:w-auto min-h-[48px] px-6 py-2.5 bg-[#B42318] hover:bg-[#901c13] text-white text-sm font-semibold rounded-full transition-colors duration-150 flex items-center justify-center"
           >
             Delete account
           </button>

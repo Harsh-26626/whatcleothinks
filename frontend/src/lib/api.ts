@@ -245,17 +245,26 @@ export const api = {
 
   async getReports(): Promise<ReportSummary[]> {
     if (USE_MOCK) {
-      return mockReports.map((r) => ({
-        id: r.id,
-        title: r.title,
-        chatType: r.chatType,
-        persona: r.persona,
-        status: r.status,
-        stage: r.stage,
-        participants: r.participants,
-        dateRange: r.dateRange,
-        createdAt: r.createdAt,
-      }));
+      return mockReports.map((r) => {
+        const toneSeries =
+          r.periods && r.periods.length > 0
+            ? r.periods.map((p) => p.tone)
+            : r.monthly && r.monthly.length > 0
+            ? r.monthly.map((m) => m.closeness)
+            : [];
+        return {
+          id: r.id,
+          title: r.title,
+          chatType: r.chatType,
+          persona: r.persona,
+          status: r.status,
+          stage: r.stage,
+          participants: r.participants,
+          dateRange: r.dateRange,
+          toneSeries,
+          createdAt: r.createdAt,
+        };
+      });
     }
     return request<ReportSummary[]>('/api/reports');
   },

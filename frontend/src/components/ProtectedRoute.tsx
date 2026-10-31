@@ -9,7 +9,7 @@ export const ProtectedRoute: React.FC<{ children: React.ReactElement }> = ({ chi
   if (loading) {
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
-        <p className="text-base text-[#5F5F5A]">Loading…</p>
+        <p className="text-base text-[#5F5F5A]">Ek second…</p>
       </div>
     );
   }

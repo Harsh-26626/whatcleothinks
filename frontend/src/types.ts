@@ -213,6 +213,7 @@ export interface ReportSummary {
   stage: string;
   participants?: Participant[];
   dateRange?: DateRange;
+  toneSeries?: (number | null)[];
   createdAt: string;
 }
 

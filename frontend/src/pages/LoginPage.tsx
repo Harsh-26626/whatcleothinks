@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ApiRequestError } from '../lib/api';
 import { CleoAvatar } from '../components/CleoAvatar';
+import { GrainOverlay } from '../components/GrainOverlay';
 
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -27,12 +28,12 @@ export const LoginPage: React.FC = () => {
     } catch (err: any) {
       if (err instanceof ApiRequestError) {
         if (err.code === 'invalid_credentials') {
-          setErrorMsg('Invalid email or password.');
+          setErrorMsg("Email or password doesn't match. Typo ho gaya kya? Try again.");
         } else {
-          setErrorMsg(err.message || 'Could not log in.');
+          setErrorMsg(err.message || "Couldn't log you in right now. Give it another try?");
         }
       } else {
-        setErrorMsg('Network error. Please try again.');
+        setErrorMsg('Network just ghosted us. Try again?');
       }
     } finally {
       setIsSubmitting(false);
@@ -42,24 +43,28 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-72px)]">
       {/* Mobile-only compact banner (visible on screens < lg) */}
-      <div className="lg:hidden bg-[#E9E3FF] p-5 sm:p-8 flex items-center gap-4 border-b border-[#E7E5F0]">
-        <div className="shrink-0">
+      <div className="relative overflow-hidden lg:hidden bg-[#E9E3FF] p-5 sm:p-8 flex items-center gap-4 border-b border-[#E7E5F0]">
+        <GrainOverlay />
+        <div className="relative z-10 shrink-0">
           <CleoAvatar size={48} />
         </div>
-        <div className="bg-white border border-[#E7E5F0] bubble-in px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#1C1A33] shadow-xs">
-          Log in to read your chat reports.
+        <div className="relative z-10 bg-white border border-[#E7E5F0] bubble-in px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#1C1A33] shadow-xs">
+          Log in to check your chat reports.
         </div>
       </div>
 
       {/* Desktop Left Column: Lilac Panel with Cleo Avatar (96) and Speech Bubbles */}
-      <div className="hidden lg:flex lg:col-span-5 bg-[#E9E3FF] p-8 sm:p-12 lg:p-16 flex-col items-start justify-center gap-6">
-        <CleoAvatar size={96} />
-        <div className="flex flex-col gap-3 max-w-[360px]">
-          <div className="bg-white border border-[#E7E5F0] bubble-in p-4 text-base font-semibold text-[#1C1A33] shadow-sm">
-            Hi, I'm Cleo.
-          </div>
-          <div className="bg-white border border-[#E7E5F0] bubble-in p-4 text-sm text-[#1C1A33] leading-relaxed shadow-sm">
-            An account keeps your reports visible only to you.
+      <div className="relative overflow-hidden hidden lg:flex lg:col-span-5 bg-[#E9E3FF] p-8 sm:p-12 lg:p-16 flex-col items-start justify-center gap-6">
+        <GrainOverlay />
+        <div className="relative z-10 flex flex-col items-start gap-6">
+          <CleoAvatar size={96} />
+          <div className="flex flex-col gap-3 max-w-[360px]">
+            <div className="bg-white border border-[#E7E5F0] bubble-in p-4 text-base font-semibold text-[#1C1A33] shadow-sm">
+              Hi, I'm Cleo.
+            </div>
+            <div className="bg-white border border-[#E7E5F0] bubble-in p-4 text-sm text-[#1C1A33] leading-relaxed shadow-sm">
+              Your account keeps these reads private — sirf tumhare liye.
+            </div>
           </div>
         </div>
       </div>
@@ -71,7 +76,7 @@ export const LoginPage: React.FC = () => {
             Welcome back
           </h1>
           <p className="text-sm sm:text-base text-[#5A5873] mt-1.5 sm:mt-2">
-            Log in to read your chat reports.
+            Log in to check your chat reports.
           </p>
 
           {errorMsg && (
@@ -123,14 +128,14 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-2 min-h-[48px] w-full px-6 py-3 bg-[#CF3A26] hover:bg-[#B32F1D] text-white font-semibold text-base rounded-full transition-colors duration-150 flex items-center justify-center disabled:opacity-50 shadow-sm"
+              className="btn-chunky-coral mt-2 min-h-[48px] w-full px-6 py-3 bg-[#CF3A26] hover:bg-[#B32F1D] text-white font-semibold text-base rounded-full transition-colors duration-150 flex items-center justify-center disabled:opacity-50"
             >
               {isSubmitting ? 'Logging in…' : 'Log in'}
             </button>
           </form>
 
           <p className="text-sm text-[#5A5873] mt-6 text-center">
-            Do not have an account?{' '}
+            New here?{' '}
             <Link to="/signup" className="text-[#1C1A33] font-semibold underline underline-offset-4 hover:text-[#CF3A26]">
               Sign up
             </Link>

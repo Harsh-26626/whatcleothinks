@@ -1,5 +1,38 @@
 import { MonthlyItem, Period, PersonReplyTime } from '../types';
 
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * Formats a YYYY-MM-DD range cleanly, e.g. "14 Feb to 5 Oct 2026"
+ * (omits start year when both dates fall in the same year).
+ */
+export function formatDateRange(start?: string, end?: string): string {
+  if (!start || !end) return '';
+  const parseParts = (iso: string) => {
+    const [y, m, d] = iso.slice(0, 10).split('-').map((n) => parseInt(n, 10));
+    if (!y || !m || !d || m < 1 || m > 12) return null;
+    return { y, m, d, label: SHORT_MONTHS[m - 1] };
+  };
+
+  const s = parseParts(start);
+  const e = parseParts(end);
+  if (!s || !e) return `${start} to ${end}`;
+
+  if (s.y === e.y) {
+    return `${s.d} ${s.label} to ${e.d} ${e.label} ${e.y}`;
+  }
+  return `${s.d} ${s.label} ${s.y} to ${e.d} ${e.label} ${e.y}`;
+}
+
+/**
+ * Formats a YYYY-MM-DD date into "14 Feb 2026".
+ */
+export function formatShortDate(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split('-').map((n) => parseInt(n, 10));
+  if (!y || !m || !d || m < 1 || m > 12) return iso;
+  return `${d} ${SHORT_MONTHS[m - 1]} ${y}`;
+}
+
 /**
  * Formats median reply time into human words. Never returns "0m".
  */

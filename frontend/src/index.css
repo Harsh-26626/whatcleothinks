@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --header-height: 76px;
   --color-page: #FFFFFF;
   --color-ink: #1C1A33;
   --color-muted: #5A5873;
@@ -15,6 +16,16 @@
   --color-blush: #FFE0E8;
   --color-you: #3B5BDB;
   --color-them: #F28C28;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --header-height: 86px;
+  }
+}
+
+[id] {
+  scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 
 @layer base {
@@ -90,6 +101,123 @@
 @media (prefers-reduced-motion: reduce) {
   .typing-dot {
     animation: none !important;
+  }
+  .hover-underline-slide::after {
+    transition: none !important;
+  }
+}
+
+/* Hover-only utilities (never stick on touch devices) */
+@media (hover: hover) {
+  .hover-underline-slide {
+    position: relative;
+  }
+  .hover-underline-slide::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    background-color: #CF3A26;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hover-underline-slide:hover::after {
+    transform: scaleX(1);
+  }
+
+  .hover-fill-ink {
+    transition: background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hover-fill-ink:hover {
+    background-color: #1C1A33;
+    color: #FFFFFF;
+  }
+  .hover-fill-ink:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Chunky tactile pill button system (solid offset shadow + press depress) */
+.btn-chunky-coral,
+.btn-chunky-ink,
+.btn-chunky-white,
+.btn-chunky-danger {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-chunky-coral {
+  box-shadow: 0 4px 0 #962415;
+}
+.btn-chunky-ink {
+  box-shadow: 0 4px 0 #0B0A18;
+}
+.btn-chunky-white {
+  box-shadow: 0 4px 0 #9B2415;
+}
+.btn-chunky-danger {
+  box-shadow: 0 4px 0 #7A150E;
+}
+
+@media (hover: hover) {
+  .btn-chunky-coral:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #962415;
+  }
+  .btn-chunky-ink:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #0B0A18;
+  }
+  .btn-chunky-white:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #9B2415;
+  }
+  .btn-chunky-danger:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #7A150E;
+  }
+}
+
+.btn-chunky-coral:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #962415;
+}
+.btn-chunky-ink:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #0B0A18;
+}
+.btn-chunky-white:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #9B2415;
+}
+.btn-chunky-danger:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #7A150E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-chunky-coral,
+  .btn-chunky-ink,
+  .btn-chunky-white,
+  .btn-chunky-danger {
+    transition: background-color 150ms ease !important;
+  }
+  .btn-chunky-coral:hover:not(:disabled),
+  .btn-chunky-ink:hover:not(:disabled),
+  .btn-chunky-white:hover:not(:disabled),
+  .btn-chunky-danger:hover:not(:disabled),
+  .btn-chunky-coral:active:not(:disabled),
+  .btn-chunky-ink:active:not(:disabled),
+  .btn-chunky-white:active:not(:disabled),
+  .btn-chunky-danger:active:not(:disabled) {
+    transform: none !important;
   }
 }
 
