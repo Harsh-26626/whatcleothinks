@@ -114,7 +114,11 @@ export const ProcessingPage: React.FC = () => {
             </h2>
           </div>
           <p className="text-sm sm:text-base text-[#1C1A33] leading-normal font-medium">
-            Something went wrong while reading this chat. Your chat file was still deleted.
+            {report?.errorCode === 'timeout'
+              ? 'This chat took longer than expected to process. Your chat file was still deleted.'
+              : report?.errorCode === 'chat_too_large'
+              ? 'This chat was too large to analyse. Your chat file was still deleted.'
+              : 'Something went wrong while reading this chat. Your chat file was still deleted.'}
           </p>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full mt-2">
             <Link

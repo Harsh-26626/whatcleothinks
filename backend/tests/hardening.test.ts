@@ -105,28 +105,51 @@ describe('Hardening and Security Verification', () => {
     expect(res.body.error).toBe('invalid_my_name');
   });
 
-  it('cleanupInterruptedJobs marks stuck queued or processing reports as failed/interrupted', async () => {
-    // Create a mock stuck report
-    const stuck = await prisma.report.create({
+  it('cleanupInterruptedJobs marks jobs older than 6 minutes as failed and leaves newer jobs intact', async () => {
+    const sevenMinutesAgo = new Date(Date.now() - 7 * 60 * 1000);
+
+    // Create an old stuck report (> 6 mins ago)
+    const oldStuck = await prisma.report.create({
       data: {
         userId: idA,
         chatType: 'romance',
         status: 'processing',
         stage: 'reading_months',
+        createdAt: sevenMinutesAgo,
+      },
+    });
+
+    // Create a new report (< 6 mins ago)
+    const recentJob = await prisma.report.create({
+      data: {
+        userId: idA,
+        chatType: 'romance',
+        status: 'processing',
+        stage: 'reading_months',
+        createdAt: new Date(),
       },
     });
 
     await cleanupInterruptedJobs();
 
-    const updated = await prisma.report.findUnique({
-      where: { id: stuck.id },
+    const updatedOld = await prisma.report.findUnique({
+      where: { id: oldStuck.id },
+    });
+    const updatedRecent = await prisma.report.findUnique({
+      where: { id: recentJob.id },
     });
 
-    expect(updated?.status).toBe('failed');
-    expect(updated?.errorCode).toBe('interrupted');
+    // Old job marked as failed/interrupted
+    expect(updatedOld?.status).toBe('failed');
+    expect(updatedOld?.errorCode).toBe('interrupted');
+
+    // Recent job is untouched
+    expect(updatedRecent?.status).toBe('processing');
 
     // Clean up
-    await prisma.report.delete({ where: { id: stuck.id } });
+    await prisma.report.deleteMany({
+      where: { id: { in: [oldStuck.id, recentJob.id] } },
+    });
   });
 });
 

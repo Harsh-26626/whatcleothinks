@@ -1,6 +1,7 @@
 import { Router, Response, NextFunction } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
+import { waitUntil } from '@vercel/functions';
 import { prisma } from '../prisma.js';
 import { requireAuth } from '../auth.js';
 import { AuthenticatedRequest, ChatType } from '../types.js';
@@ -25,6 +26,20 @@ const upload = multer({
   },
 });
 
+export function validateUserNote(userNote: unknown): { error?: string; value?: string } {
+  if (userNote === undefined || userNote === null) {
+    return { value: undefined };
+  }
+  if (typeof userNote !== 'string') {
+    return { error: 'User note must be a string.' };
+  }
+  const trimmed = userNote.trim();
+  if (trimmed.length > 500) {
+    return { error: 'User note must be at most 500 characters.' };
+  }
+  return { value: trimmed.length > 0 ? trimmed : undefined };
+}
+
 reportsRouter.post(
   '/',
   requireAuth,
@@ -32,10 +47,11 @@ reportsRouter.post(
   async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     let rawText: string | null = null;
     let parsedMessages: any = null;
+    let validatedUserNote: string | undefined = undefined;
 
     try {
       const userId = req.userId!;
-      const { chatType, persona = 'cleo', myName, consent } = req.body;
+      const { chatType, persona = 'cleo', myName, consent, userNote } = req.body;
 
       // 1. Consent check
       if (consent !== 'true') {
@@ -44,6 +60,16 @@ reportsRouter.post(
           message: 'Consent is required to generate a report.',
         });
       }
+
+      // 1b. Validate optional userNote (max 500 characters, trimmed)
+      const noteValidation = validateUserNote(userNote);
+      if (noteValidation.error) {
+        return res.status(400).json({
+          error: 'invalid_user_note',
+          message: noteValidation.error,
+        });
+      }
+      validatedUserNote = noteValidation.value;
 
       // 2. Chat type validation
       const validTypes: ChatType[] = ['romance', 'friends', 'group'];
@@ -88,6 +114,14 @@ reportsRouter.post(
         });
       }
 
+      const maxMessages = parseInt(process.env.MAX_MESSAGES || '150000', 10) || 150000;
+      if (parsed.messages.length > maxMessages) {
+        return res.status(400).json({
+          error: 'chat_too_large',
+          message: `This chat is too large to analyse (maximum ${maxMessages.toLocaleString()} messages).`,
+        });
+      }
+
       // 5. myName check
       if (!myName || !parsed.participants.includes(myName)) {
         return res.status(400).json({
@@ -112,17 +146,29 @@ reportsRouter.post(
         },
       });
 
-      // 7. Start background job (do not await, always catch)
+      // 7. Start background job (with waitUntil from @vercel/functions so it persists after 202)
       parsedMessages = parsed.messages;
-      runJob(report.id, parsedMessages, {
-        userId,
-        chatType: chatType as ChatType,
-        personaId: persona,
-        myName,
-        participants: parsed.participants,
-      }).catch((err) => {
+      const jobPromise = runJob(
+        report.id,
+        parsedMessages,
+        {
+          userId,
+          chatType: chatType as ChatType,
+          personaId: persona,
+          myName,
+          participants: parsed.participants,
+          userNote: validatedUserNote,
+        },
+        validatedUserNote
+      ).catch((err) => {
         console.error('[Async Job Unhandled]', err?.message || 'Unknown error');
       });
+
+      try {
+        waitUntil(jobPromise);
+      } catch (_err) {
+        // Safe no-op when running outside Vercel
+      }
 
       // 8. Respond 202 immediately
       return res.status(202).json({ id: report.id });
@@ -135,9 +181,10 @@ reportsRouter.post(
       }
       next(err);
     } finally {
-      // Memory cleanup: Never retain raw chat text or buffer
+      // Memory cleanup: Never retain raw chat text, buffer, or user note
       rawText = null;
       parsedMessages = null;
+      validatedUserNote = undefined;
       if (req.file) {
         (req.file as any).buffer = null;
       }
@@ -203,6 +250,7 @@ reportsRouter.get('/:id', requireAuth, async (req: AuthenticatedRequest, res: Re
       dateRange: report.dateRange,
       stats: report.stats,
       monthly: report.monthly,
+      periods: report.periods ?? null,
       narrative: report.narrative,
     });
   } catch (err) {

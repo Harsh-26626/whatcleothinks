@@ -9,11 +9,11 @@ export interface ParseResult {
 }
 
 // Regex to test Android or iPhone header
-// Normalises U+202F to standard space, strips U+200E and U+200F
+// Normalises U+202F and U+00A0 to standard space, strips U+200E, U+200F, U+200B, U+FEFF
 export function normalizeText(text: string): string {
   return text
-    .replace(/[\u200E\u200F]/g, '')
-    .replace(/\u202F/g, ' ')
+    .replace(/[\u200E\u200F\u200B\uFEFF]/g, '')
+    .replace(/[\u202F\u00A0]/g, ' ')
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n');
 }
@@ -40,28 +40,22 @@ export function extractTextFromFileBuffer(buffer: Buffer, originalName?: string)
   return normalizeText(buffer.toString('utf-8'));
 }
 
-interface RawLineMatch {
-  lineIndex: number;
-  n1: number;
-  n2: number;
-  year: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-  isPm: boolean | null;
-  sender: string | null;
-  body: string;
-}
-
 const SYSTEM_PATTERNS = [
-  /<media omitted>/i,
-  /image omitted/i,
-  /sticker omitted/i,
-  /video omitted/i,
-  /audio omitted/i,
-  /gif omitted/i,
-  /this message was deleted/i,
-  /you deleted this message/i,
+  /^<media omitted>$/i,
+  /^media omitted\.?$/i,
+  /^<?image omitted>?\.?$/i,
+  /^<?sticker omitted>?\.?$/i,
+  /^<?video omitted>?\.?$/i,
+  /^<?audio omitted>?\.?$/i,
+  /^<?gif omitted>?\.?$/i,
+  /^<?document omitted>?\.?$/i,
+  /^<?contact card omitted>?\.?$/i,
+  /^this message was deleted\.?$/i,
+  /^you deleted this message\.?$/i,
+  /security code changed/i,
+  /^missed (voice|video|group) call\.?$/i,
+  /^waiting for this message/i,
+  /^messages and calls are end-to-end encrypted/i,
   /^null$/i,
 ];
 
@@ -71,22 +65,47 @@ export function isSystemMessage(text: string): boolean {
   return SYSTEM_PATTERNS.some((pattern) => pattern.test(trimmed));
 }
 
+export function isSystemSender(sender: string): boolean {
+  const s = sender.trim().toLowerCase();
+  return (
+    s.startsWith('messages and calls are end-to-end encrypted') ||
+    s.includes('security code') ||
+    s === 'whatsapp' ||
+    s === 'system'
+  );
+}
+
+export function cleanMessageText(text: string): string {
+  return text
+    .replace(/<this message was edited>/gi, '')
+    .trim();
+}
+
+function parseAmPm(val?: string | null): boolean | null {
+  if (!val) return null;
+  const clean = val.toLowerCase().replace(/\./g, '').trim();
+  if (clean === 'pm') return true;
+  if (clean === 'am') return false;
+  return null;
+}
+
 export function parseChat(rawContent: string): ParseResult {
   const cleaned = normalizeText(rawContent);
   const lines = cleaned.split('\n');
 
   // Match Android:
-  // "12/03/24, 9:41 pm - Name: message" or "12/03/2024, 21:41 - Name: message"
-  const androidRegex = /^(\d{1,4})[./-](\d{1,4})[./-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([aApP][mM]))?\s*[-–]\s*(.+)$/;
+  // "12/03/24, 9:41 pm - Name: message" or "7/26/24, 12:21 PM - Name: message" or "12/03/2024, 21:41 - Name: message"
+  // Dashes can be hyphen -, en-dash –, or em-dash —
+  const androidRegex = /^(\d{1,4})[./-](\d{1,4})[./-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([aApP]\.?[mM]\.?))?\s*[-–—]\s*(.+)$/;
 
   // Match iPhone:
-  // "[12/03/24, 9:41:22 PM] Name: message" or "[12/03/2024, 21:41:22] Name: message"
-  const iphoneRegex = /^\[(\d{1,4})[./-](\d{1,4})[./-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([aApP][mM]))?\]\s*(.+)$/;
+  // "[12/03/24, 9:41:22 PM] Name: message" or "[7/26/24, 12:21:45 PM] Name: message" or "[12/03/2024, 21:41:22] Name: message"
+  const iphoneRegex = /^\[(\d{1,4})[./-](\d{1,4})[./-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([aApP]\.?[mM]\.?))?\][:\s]*\s*(.+)$/;
 
   interface CandidateLine {
-    n1: number;
-    n2: number;
-    year: number;
+    raw1: number;
+    raw2: number;
+    raw3: number;
     hours: number;
     minutes: number;
     seconds: number;
@@ -97,6 +116,7 @@ export function parseChat(rawContent: string): ParseResult {
   const parsedLines: { candidate?: CandidateLine; raw: string }[] = [];
   let hasFirstGt12 = false;
   let hasSecondGt12 = false;
+  let hasYearFirst = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -106,30 +126,38 @@ export function parseChat(rawContent: string): ParseResult {
     }
 
     if (match) {
-      const n1 = parseInt(match[1], 10);
-      const n2 = parseInt(match[2], 10);
-      let year = parseInt(match[3], 10);
-      if (year < 100) {
-        year += 2000;
-      }
+      const raw1 = parseInt(match[1], 10);
+      const raw2 = parseInt(match[2], 10);
+      const raw3 = parseInt(match[3], 10);
       const hours = parseInt(match[4], 10);
       const minutes = parseInt(match[5], 10);
       const seconds = match[6] ? parseInt(match[6], 10) : 0;
-      const ampm = match[7] ? match[7].toLowerCase() : null;
+      const isPm = parseAmPm(match[7]);
       const rest = match[8];
+
+      let n1: number;
+      let n2: number;
+      if (raw1 > 1000) {
+        hasYearFirst = true;
+        n1 = raw2;
+        n2 = raw3;
+      } else {
+        n1 = raw1;
+        n2 = raw2;
+      }
 
       if (n1 > 12) hasFirstGt12 = true;
       if (n2 > 12) hasSecondGt12 = true;
 
       parsedLines.push({
         candidate: {
-          n1,
-          n2,
-          year,
+          raw1,
+          raw2,
+          raw3,
           hours,
           minutes,
           seconds,
-          isPm: ampm === 'pm' ? true : ampm === 'am' ? false : null,
+          isPm,
           rest,
         },
         raw: line,
@@ -142,11 +170,12 @@ export function parseChat(rawContent: string): ParseResult {
   // Date order resolution:
   // If any first number is >12, use DD/MM.
   // If any second number is >12, use MM/DD.
-  // If ambiguous, default to DD/MM (India).
-  const isDayFirst = hasFirstGt12 || !hasSecondGt12;
+  // If ambiguous, default to DD/MM (India standard) unless year is first (ISO YYYY-MM-DD).
+  const isDayFirst = hasFirstGt12 || (!hasSecondGt12 && !hasYearFirst);
 
   const rawMessages: { ts: Date; sender: string; text: string }[] = [];
   let currentMsg: { ts: Date; sender: string; text: string } | null = null;
+  let lastLineWasAccepted = false;
 
   for (const item of parsedLines) {
     if (item.candidate) {
@@ -156,15 +185,26 @@ export function parseChat(rawContent: string): ParseResult {
       }
 
       const c = item.candidate;
-      const day = isDayFirst ? c.n1 : c.n2;
-      const month = isDayFirst ? c.n2 : c.n1;
+      let year: number;
+      let n1: number;
+      let n2: number;
+
+      if (c.raw1 > 1000) {
+        year = c.raw1;
+        n1 = c.raw2;
+        n2 = c.raw3;
+      } else {
+        year = c.raw3 < 100 ? c.raw3 + 2000 : c.raw3;
+        n1 = c.raw1;
+        n2 = c.raw2;
+      }
+
+      const day = isDayFirst ? n1 : n2;
+      const month = isDayFirst ? n2 : n1;
 
       // Validate day & month
       if (month < 1 || month > 12 || day < 1 || day > 31) {
-        // Not a valid date, treat as continuation of previous line if exists
-        if (rawMessages.length > 0) {
-          rawMessages[rawMessages.length - 1].text += '\n' + item.raw;
-        }
+        lastLineWasAccepted = false;
         continue;
       }
 
@@ -174,34 +214,33 @@ export function parseChat(rawContent: string): ParseResult {
         if (!c.isPm && hour === 12) hour = 0;
       }
 
-      const dateUtc = new Date(Date.UTC(c.year, month - 1, day, hour, c.minutes, c.seconds));
+      const dateUtc = new Date(Date.UTC(year, month - 1, day, hour, c.minutes, c.seconds));
 
-      // Check if candidate.rest contains "Sender: text"
-      // Note: Sender name cannot contain a colon at the very beginning,
-      // but system messages like "Messages and calls are end-to-end encrypted..." have no colon.
       const colonIndex = c.rest.indexOf(': ');
       if (colonIndex <= 0) {
-        // System notification line, ignore/drop
+        // System notification line without sender (e.g. encryption notice, security code changed)
+        lastLineWasAccepted = false;
         continue;
       }
 
       const sender = c.rest.substring(0, colonIndex).trim();
       const text = c.rest.substring(colonIndex + 2);
 
-      // Check for WhatsApp system notices that masquerade as senders or omitted media
-      if (!sender) continue;
+      if (!sender || isSystemSender(sender)) {
+        lastLineWasAccepted = false;
+        continue;
+      }
 
       currentMsg = {
         ts: dateUtc,
         sender,
         text,
       };
+      lastLineWasAccepted = true;
     } else {
-      // Continuation of previous line (multi-line)
-      if (currentMsg) {
+      // Continuation line of multi-line message
+      if (lastLineWasAccepted && currentMsg) {
         currentMsg.text += '\n' + item.raw;
-      } else if (rawMessages.length > 0) {
-        rawMessages[rawMessages.length - 1].text += '\n' + item.raw;
       }
     }
   }
@@ -215,15 +254,15 @@ export function parseChat(rawContent: string): ParseResult {
   let nextId = 0;
 
   for (const msg of rawMessages) {
-    const trimmedText = msg.text.trim();
-    if (!trimmedText) continue;
-    if (isSystemMessage(trimmedText)) continue;
+    const cleanedText = cleanMessageText(msg.text);
+    if (!cleanedText) continue;
+    if (isSystemMessage(cleanedText)) continue;
 
     filteredMessages.push({
       id: nextId++,
       ts: msg.ts,
       sender: msg.sender,
-      text: trimmedText,
+      text: cleanedText,
     });
   }
 
@@ -262,4 +301,3 @@ export function parseChat(rawContent: string): ParseResult {
     isGroup,
   };
 }
-

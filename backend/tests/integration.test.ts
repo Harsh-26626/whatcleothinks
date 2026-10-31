@@ -149,7 +149,7 @@ describe('End-to-End API Integration', () => {
 
   it('Polls GET /api/reports/:id until finished and validates report structure', async () => {
     let report: any = null;
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 90; i++) {
       const res = await request(app)
         .get(`/api/reports/${createdReportId}`)
         .set('Authorization', `Bearer ${authToken}`);
@@ -170,7 +170,7 @@ describe('End-to-End API Integration', () => {
     expect(report.monthly).toBeDefined();
     expect(report.narrative).toBeDefined();
     expect(report.narrative.sections.length).toBeGreaterThan(0);
-  }, 60000);
+  }, 120000);
 
   it('DELETE /api/reports/:id deletes report', async () => {
     const res = await request(app)

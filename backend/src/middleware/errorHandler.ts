@@ -44,7 +44,7 @@ export function errorHandler(
     if (err.code === 'LIMIT_FILE_SIZE') {
       return res.status(400).json({
         error: 'file_too_large',
-        message: 'File size exceeds maximum limit',
+        message: 'That file is too big. Please upload the .zip export instead of the .txt.',
       });
     }
     return res.status(400).json({

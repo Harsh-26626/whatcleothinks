@@ -1,6 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Participant, ReportStats, DateRange } from '../../types';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import {
+  formatReplyTimeInWords,
+  formatReplyTail,
+  hasEnoughInitiationEvents,
+} from '../../utils/formatters';
 
 interface StatsDashboardProps {
   stats: ReportStats;
@@ -19,7 +24,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
   const otherName = otherParticipant?.name || 'Them';
 
   // Heatmap generation
-  const heatmapDays = useMemo(() => {
+  const allHeatmapDays = useMemo(() => {
     if (!dateRange || !stats.daily) {
       return Array.from({ length: 84 }, (_, i) => ({
         date: `Day ${i + 1}`,
@@ -43,9 +48,28 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
     return days;
   }, [dateRange, stats.daily]);
 
+  // Multi-year chat handling: group by year
+  const availableYears = useMemo(() => {
+    const set = new Set<string>();
+    allHeatmapDays.forEach((d) => {
+      const y = d.date.slice(0, 4);
+      if (y && !isNaN(Number(y))) set.add(y);
+    });
+    return Array.from(set).sort();
+  }, [allHeatmapDays]);
+
+  const [selectedYear, setSelectedYear] = useState<string>('all');
+
+  const heatmapDays = useMemo(() => {
+    if (selectedYear === 'all' || availableYears.length <= 1) {
+      return allHeatmapDays;
+    }
+    return allHeatmapDays.filter((d) => d.date.startsWith(selectedYear));
+  }, [allHeatmapDays, selectedYear, availableYears]);
+
   const maxDayCount = useMemo(() => {
-    return Math.max(1, ...heatmapDays.map((d) => d.count));
-  }, [heatmapDays]);
+    return Math.max(1, ...allHeatmapDays.map((d) => d.count));
+  }, [allHeatmapDays]);
 
   // 5-step blue scale: #EEF1FF, #C9D3FF, #94A8FF, #5F7BEA, #3B5BDB
   const getHeatmapColor = (count: number) => {
@@ -79,9 +103,29 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
     return list;
   }, [stats.shareOfVoice, myName, otherName]);
 
+  // Reply time data per person
+  const myReplyData = stats.replyTime?.[myName];
+  const otherReplyData = stats.replyTime?.[otherName];
+  const myReplyWords = formatReplyTimeInWords(myReplyData?.medianSeconds, stats.replyMedianMinutes?.[myName]);
+  const otherReplyWords = formatReplyTimeInWords(otherReplyData?.medianSeconds, stats.replyMedianMinutes?.[otherName]);
+  const myTail = formatReplyTail(myReplyData);
+  const otherTail = formatReplyTail(otherReplyData);
+
+  // Initiation data per person with event count and minimum events rule (< 10)
+  const initiationFacts = stats.facts?.initiation?.overall;
+  const myInitiationFact = initiationFacts?.[myName];
+  const otherInitiationFact = initiationFacts?.[otherName];
+  const totalInitiationEvents =
+    (myInitiationFact?.events ?? 0) + (otherInitiationFact?.events ?? 0);
+  const isInitiationSufficient =
+    initiationFacts !== undefined ? hasEnoughInitiationEvents(totalInitiationEvents) : true;
+
+  const myInitiationPct = myInitiationFact?.pct ?? stats.initiationPct?.[myName] ?? 50;
+  const otherInitiationPct = otherInitiationFact?.pct ?? stats.initiationPct?.[otherName] ?? 50;
+
   return (
     <section id="overview" className="flex flex-col gap-6 sm:gap-10 scroll-mt-24">
-      {/* 1. Plain Stat Tiles Grid: 2-col (mobile) / 4-col (desktop) rotating tints */}
+      {/* 1. Stat Tiles Grid: 2-col (mobile) / 4-col (desktop) rotating tints */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Tile 1: Total Messages (Peach #FFE5D6) */}
         <div className="p-4 sm:p-6 bg-[#FFE5D6] rounded-[18px] sm:rounded-[20px] flex flex-col justify-between">
@@ -111,32 +155,65 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
 
         {/* Tile 3: Who Starts Conversations (Lilac #E9E3FF) */}
         <div className="p-4 sm:p-6 bg-[#E9E3FF] rounded-[18px] sm:rounded-[20px] flex flex-col justify-between">
-          <div className="flex items-baseline gap-1 font-heading font-bold text-[22px] xs:text-[26px] sm:text-[34px] md:text-[40px] text-[#1C1A33] leading-tight flex-wrap">
-            <span>{stats.initiationPct[myName] ?? 50}%</span>
-            <span className="text-sm sm:text-xl font-normal text-[#5A5873]">
-              / {stats.initiationPct[otherName] ?? 50}%
-            </span>
-          </div>
+          {!isInitiationSufficient ? (
+            <div>
+              <div className="font-heading font-bold text-[18px] sm:text-[22px] text-[#1C1A33] leading-tight">
+                Too few to compare
+              </div>
+              <div className="text-[11px] sm:text-xs text-[#5A5873] mt-1 font-medium">
+                Under 10 conversation starts recorded ({totalInitiationEvents} total)
+              </div>
+            </div>
+          ) : (
+            <div>
+              <div className="flex items-baseline gap-1 font-heading font-bold text-[20px] xs:text-[24px] sm:text-[30px] md:text-[36px] text-[#1C1A33] leading-tight flex-wrap">
+                <span>{myInitiationPct}%</span>
+                {myInitiationFact && (
+                  <span className="text-xs sm:text-sm font-normal text-[#5A5873]">
+                    ({myInitiationFact.events})
+                  </span>
+                )}
+                <span className="text-sm sm:text-lg font-normal text-[#5A5873]">/</span>
+                <span>{otherInitiationPct}%</span>
+                {otherInitiationFact && (
+                  <span className="text-xs sm:text-sm font-normal text-[#5A5873]">
+                    ({otherInitiationFact.events})
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
           <div className="text-xs sm:text-sm font-semibold text-[#5A5873] mt-2 leading-snug">
             Conversation starts
             <span className="block text-[11px] font-normal text-[#5A5873]/80">
               {myName} / {otherName}
+              {isInitiationSufficient && totalInitiationEvents > 0 && (
+                ` · ${totalInitiationEvents} total`
+              )}
             </span>
           </div>
         </div>
 
-        {/* Tile 4: Median Reply Time (Butter #FFF3C9) */}
+        {/* Tile 4: Median Reply Time in Words + Tail (Butter #FFF3C9) */}
         <div className="p-4 sm:p-6 bg-[#FFF3C9] rounded-[18px] sm:rounded-[20px] flex flex-col justify-between">
-          <div className="flex items-baseline gap-1 font-heading font-bold text-[22px] xs:text-[26px] sm:text-[34px] md:text-[40px] text-[#1C1A33] leading-tight flex-wrap">
-            <span>{stats.replyMedianMinutes[myName] ?? 4}m</span>
-            <span className="text-sm sm:text-xl font-normal text-[#5A5873]">
-              / {stats.replyMedianMinutes[otherName] ?? 6}m
-            </span>
+          <div>
+            <div className="font-heading font-bold text-[18px] xs:text-[20px] sm:text-[22px] md:text-[24px] text-[#1C1A33] leading-tight">
+              {myReplyWords}
+            </div>
+            <div className="text-[11px] sm:text-xs font-semibold text-[#5A5873] mt-0.5">
+              {otherName}: {otherReplyWords}
+            </div>
+            {/* Tail: Share over 1h and restarts after silence */}
+            {(myTail || otherTail) && (
+              <div className="text-[10.5px] sm:text-[11px] text-[#5A5873]/90 mt-1 leading-tight">
+                Tail: {myTail?.slowPct ?? 0}% &gt;1h ({myTail?.restarts ?? 0} restarts)
+              </div>
+            )}
           </div>
           <div className="text-xs sm:text-sm font-semibold text-[#5A5873] mt-2 leading-snug">
             Median reply time
             <span className="block text-[11px] font-normal text-[#5A5873]/80">
-              {myName} / {otherName}
+              Turn changes only · never 0m
             </span>
           </div>
         </div>
@@ -163,7 +240,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
           </div>
         </div>
 
-        {/* Tile 7: Busiest Day (Sky #DCEBFF) */}
+        {/* Tile 7: Busiest Day (Sky #DCEBFF) — strictly labelled "Busiest day" only */}
         <div className="p-4 sm:p-6 bg-[#DCEBFF] rounded-[18px] sm:rounded-[20px] flex flex-col justify-between">
           <div className="font-heading font-bold text-[24px] xs:text-[28px] sm:text-[36px] md:text-[40px] text-[#1C1A33] leading-tight">
             {stats.recordDay?.count ?? 0}{' '}
@@ -235,30 +312,66 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 pt-3 border-t border-[#E7E5F0] text-xs sm:text-sm font-semibold">
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-[#3B5BDB] shrink-0" />
-              <span className="text-[#1C1A33]">{myName} ({stats.shareOfVoice[myName] ?? 50}%)</span>
+              <span className="text-[#1C1A33]">
+                {myName} ({stats.shareOfVoice[myName] ?? 50}%)
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-[#F28C28] shrink-0" />
-              <span className="text-[#1C1A33]">{otherName} ({stats.shareOfVoice[otherName] ?? 50}%)</span>
+              <span className="text-[#1C1A33]">
+                {otherName} ({stats.shareOfVoice[otherName] ?? 50}%)
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Calendar Heatmap (2 cols on large screen) */}
+        {/* Calendar Heatmap (2 cols on large screen) with horizontal scroll & multi-year filter */}
         <div className="lg:col-span-2 p-5 sm:p-8 bg-white border border-[#E7E5F0] rounded-[22px] sm:rounded-[28px] flex flex-col justify-between">
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-heading font-bold text-lg sm:text-[22px] text-[#1C1A33]">Daily activity</h3>
+              <h3 className="font-heading font-bold text-lg sm:text-[22px] text-[#1C1A33]">
+                Daily activity
+              </h3>
               <p className="text-xs sm:text-sm text-[#5A5873] mt-0.5 sm:mt-1">
                 Every day of the conversation, shaded from zero to peak messages.
               </p>
             </div>
-            <span className="sm:hidden text-[10px] font-semibold text-[#CF3A26] bg-[#FFE0E8] px-2 py-0.5 rounded-full shrink-0">
-              Swipe →
-            </span>
+
+            {/* Multi-year tabs or swipe indicator */}
+            {availableYears.length > 1 ? (
+              <div className="flex items-center gap-1.5 p-1 bg-[#F1EDFF] rounded-lg">
+                <button
+                  onClick={() => setSelectedYear('all')}
+                  className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
+                    selectedYear === 'all'
+                      ? 'bg-white text-[#1C1A33] shadow-xs'
+                      : 'text-[#5A5873] hover:text-[#1C1A33]'
+                  }`}
+                >
+                  All
+                </button>
+                {availableYears.map((year) => (
+                  <button
+                    key={year}
+                    onClick={() => setSelectedYear(year)}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
+                      selectedYear === year
+                        ? 'bg-white text-[#1C1A33] shadow-xs'
+                        : 'text-[#5A5873] hover:text-[#1C1A33]'
+                    }`}
+                  >
+                    {year}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <span className="sm:hidden text-[10px] font-semibold text-[#CF3A26] bg-[#FFE0E8] px-2 py-0.5 rounded-full shrink-0">
+                Swipe →
+              </span>
+            )}
           </div>
 
-          {/* Grid Container with smooth horizontal swipe on mobile */}
+          {/* Grid Container with smooth horizontal swipe on mobile & desktop */}
           <div className="w-full overflow-x-auto touch-scroll py-4 sm:py-6">
             <div className="inline-grid grid-rows-7 grid-flow-col gap-1.5 min-w-[500px]">
               {heatmapDays.map((day, idx) => (
@@ -274,7 +387,11 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
 
           {/* 5-step Blue Legend */}
           <div className="flex flex-wrap items-center justify-between text-[11px] sm:text-xs font-semibold text-[#5A5873] pt-3 sm:pt-4 border-t border-[#E7E5F0] gap-2">
-            <span>{dateRange?.start || 'Start'}</span>
+            <span>
+              {selectedYear === 'all'
+                ? dateRange?.start || 'Start'
+                : `${selectedYear}-01-01`}
+            </span>
             <div className="flex items-center gap-1.5">
               <span>Fewer</span>
               <span className="w-3 h-3 rounded-[2px] bg-white border border-[#E7E5F0]" title="0 messages" />
@@ -285,7 +402,11 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
               <span className="w-3 h-3 rounded-[2px] bg-[#3B5BDB]" title="Peak" />
               <span>More messages</span>
             </div>
-            <span>{dateRange?.end || 'End'}</span>
+            <span>
+              {selectedYear === 'all'
+                ? dateRange?.end || 'End'
+                : `${selectedYear}-12-31`}
+            </span>
           </div>
         </div>
       </div>

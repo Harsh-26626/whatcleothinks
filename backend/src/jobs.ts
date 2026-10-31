@@ -1,6 +1,7 @@
 import { prisma } from './prisma.js';
 import { Message, ChatType } from './types.js';
-import { computeStats, computeMonthlyStats } from './stats.js';
+import { computeStats } from './stats.js';
+import { computePeriods, periodsToMonthlyShim } from './periods.js';
 import { runPipeline } from './pipeline.js';
 
 export interface JobMeta {
@@ -9,13 +10,18 @@ export interface JobMeta {
   personaId: string;
   myName: string;
   participants: string[];
+  userNote?: string;
+  pipelineV2?: boolean;
 }
 
 export async function cleanupInterruptedJobs(): Promise<void> {
   try {
+    // Only mark as failed jobs older than 6 minutes (never newer ones)
+    const sixMinutesAgo = new Date(Date.now() - 6 * 60 * 1000);
     const result = await prisma.report.updateMany({
       where: {
         status: { in: ['queued', 'processing'] },
+        createdAt: { lt: sixMinutesAgo },
       },
       data: {
         status: 'failed',
@@ -34,91 +40,113 @@ export async function cleanupInterruptedJobs(): Promise<void> {
 export async function runJob(
   reportId: string,
   rawMessages: Message[] | null,
-  meta: JobMeta
+  meta: JobMeta,
+  userNote?: string
 ): Promise<void> {
   let messages: Message[] | null = rawMessages;
+  let activeUserNote: string | undefined = meta.userNote || userNote;
+  const timeoutSeconds = parseInt(process.env.JOB_TIMEOUT_SECONDS || '240', 10) || 240;
+  let timeoutTimer: NodeJS.Timeout | null = null;
 
   try {
-    // 1. Set status = processing, stage = computing_stats
-    await prisma.report.update({
-      where: { id: reportId },
-      data: {
-        status: 'processing',
-        stage: 'computing_stats',
-      },
-    });
+    const jobExecution = async () => {
+      // 1. Set status = processing, stage = computing_stats
+      await prisma.report.update({
+        where: { id: reportId },
+        data: {
+          status: 'processing',
+          stage: 'computing_stats',
+        },
+      });
 
-    if (!messages || messages.length === 0) {
-      throw new Error('too_short');
-    }
+      if (!messages || messages.length === 0) {
+        throw new Error('too_short');
+      }
 
-    // Apply limits: at most 40,000 messages and at most last 12 months
-    if (messages.length > 40000) {
-      messages = messages.slice(-40000);
-    }
+      // Safety cap: default 150,000 messages (env MAX_MESSAGES)
+      const maxMessages = parseInt(process.env.MAX_MESSAGES || '150000', 10) || 150000;
+      if (messages.length > maxMessages) {
+        throw new Error('chat_too_large');
+      }
 
-    const lastMsg = messages[messages.length - 1];
-    const lastDate = lastMsg.ts;
-    const twelveMonthsAgo = new Date(
-      Date.UTC(lastDate.getUTCFullYear() - 1, lastDate.getUTCMonth(), lastDate.getUTCDate())
-    );
+      // Real analysed range: exact first and last message dates (no 12-month cap)
+      const firstMsg = messages[0];
+      const lastMsg = messages[messages.length - 1];
+      const actualDateRange = {
+        start: `${firstMsg.ts.getUTCFullYear()}-${String(firstMsg.ts.getUTCMonth() + 1).padStart(2, '0')}-${String(firstMsg.ts.getUTCDate()).padStart(2, '0')}`,
+        end: `${lastMsg.ts.getUTCFullYear()}-${String(lastMsg.ts.getUTCMonth() + 1).padStart(2, '0')}-${String(lastMsg.ts.getUTCDate()).padStart(2, '0')}`,
+      };
 
-    const filtered = messages.filter((m) => m.ts >= twelveMonthsAgo);
-    if (filtered.length >= 50) {
-      messages = filtered;
-    }
+      // 2. Compute stats and adaptive periods across the entire chat
+      const stats = computeStats(messages, meta.participants);
+      const periods = computePeriods(messages, meta.participants);
+      const monthly = periodsToMonthlyShim(periods);
 
-    const firstMsg = messages[0];
-    const actualDateRange = {
-      start: `${firstMsg.ts.getUTCFullYear()}-${String(firstMsg.ts.getUTCMonth() + 1).padStart(2, '0')}-${String(firstMsg.ts.getUTCDate()).padStart(2, '0')}`,
-      end: `${lastMsg.ts.getUTCFullYear()}-${String(lastMsg.ts.getUTCMonth() + 1).padStart(2, '0')}-${String(lastMsg.ts.getUTCDate()).padStart(2, '0')}`,
+      // 3. Run Pipeline (Map -> Patterns -> Reduce/Writer -> Quote/Exchange resolution)
+      const pipelineResult = await runPipeline(
+        messages,
+        stats,
+        monthly,
+        {
+          chatType: meta.chatType,
+          personaId: meta.personaId,
+          myName: meta.myName,
+          participants: meta.participants,
+          userNote: activeUserNote,
+          pipelineV2: meta.pipelineV2,
+        },
+        async (newStage: string) => {
+          await prisma.report.update({
+            where: { id: reportId },
+            data: { stage: newStage },
+          });
+        },
+        periods
+      );
+
+      const finalPeriods = pipelineResult.periods || periods;
+
+      // 4. Mark done
+      const participantObjects = meta.participants.map((name) => ({
+        name,
+        isMe: name === meta.myName,
+      }));
+
+      await prisma.report.update({
+        where: { id: reportId },
+        data: {
+          status: 'done',
+          stage: 'done',
+          title: pipelineResult.title,
+          participants: participantObjects,
+          dateRange: actualDateRange,
+          stats: stats as any,
+          monthly: pipelineResult.monthly as any,
+          periods: finalPeriods as any,
+          narrative: pipelineResult.narrative as any,
+          completedAt: new Date(),
+        },
+      });
     };
 
-    // 2. Compute stats and monthly stats
-    const stats = computeStats(messages, meta.participants);
-    const monthly = computeMonthlyStats(messages, meta.participants);
-
-    // 3. Run Pipeline (Map -> Reduce -> Quote resolution)
-    const pipelineResult = await runPipeline(
-      messages,
-      stats,
-      monthly,
-      {
-        chatType: meta.chatType,
-        personaId: meta.personaId,
-        myName: meta.myName,
-        participants: meta.participants,
-      },
-      async (newStage: string) => {
-        await prisma.report.update({
-          where: { id: reportId },
-          data: { stage: newStage },
-        });
-      }
-    );
-
-    // 4. Mark done
-    const participantObjects = meta.participants.map((name) => ({
-      name,
-      isMe: name === meta.myName,
-    }));
-
-    await prisma.report.update({
-      where: { id: reportId },
-      data: {
-        status: 'done',
-        stage: 'done',
-        title: pipelineResult.title,
-        participants: participantObjects,
-        dateRange: actualDateRange,
-        stats: stats as any,
-        monthly: pipelineResult.monthly as any,
-        narrative: pipelineResult.narrative as any,
-        completedAt: new Date(),
-      },
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutTimer = setTimeout(() => {
+        reject(new Error('timeout'));
+      }, timeoutSeconds * 1000);
     });
+
+    await Promise.race([jobExecution(), timeoutPromise]);
   } catch (err: any) {
-    const errorCode = err?.message === 'too_short' ? 'too_short' : err?.message === 'llm_failed' ? 'llm_failed' : 'processing_failed';
+    const errorCode =
+      err?.message === 'too_short'
+        ? 'too_short'
+        : err?.message === 'chat_too_large'
+        ? 'chat_too_large'
+        : err?.message === 'timeout'
+        ? 'timeout'
+        : err?.message === 'llm_failed'
+        ? 'llm_failed'
+        : 'processing_failed';
     // Strictly never log messages or prompt in error log
     console.error(`[Job Error] Report ${reportId} failed with code: ${errorCode}`);
 
@@ -135,9 +163,16 @@ export async function runJob(
       // Ignore secondary DB error
     }
   } finally {
-    // Explicitly dereference messages array to allow immediate garbage collection
+    if (timeoutTimer) {
+      clearTimeout(timeoutTimer);
+    }
+    // Explicitly dereference messages array and userNote to allow immediate garbage collection
     messages = null;
     rawMessages = null;
+    activeUserNote = undefined;
+    if (meta) {
+      meta.userNote = undefined;
+    }
   }
 }
 

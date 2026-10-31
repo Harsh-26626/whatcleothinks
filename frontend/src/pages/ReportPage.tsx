@@ -205,7 +205,7 @@ export const ReportPage: React.FC = () => {
                 : 'text-[#5A5873] hover:text-[#1C1A33] border-b-[3px] border-transparent'
             }`}
           >
-            Month by month
+            {report.periods && report.periods.length > 0 ? 'Over time' : 'Month by month'}
           </button>
           <button
             onClick={() => setActiveTab('narrative')}
@@ -233,11 +233,13 @@ export const ReportPage: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 2: Month by month */}
-        {report.monthly && report.monthly.length > 0 && (
+        {/* Tab 2: Over time / Month by month */}
+        {((report.periods && report.periods.length > 0) || (report.monthly && report.monthly.length > 0)) && (
           <div className={activeTab === 'monthly' ? 'block' : 'hidden print:block'}>
             <MonthlyEvolution
+              periods={report.periods}
               monthly={report.monthly}
+              silences={report.stats?.silences}
               turningPoints={report.narrative?.turningPoints || []}
             />
           </div>

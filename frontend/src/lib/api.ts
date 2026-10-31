@@ -6,7 +6,7 @@ import {
   UploadPreview,
   User,
 } from '../types';
-import { SAMPLE_REPORT } from '../fixtures/sampleReport';
+import { SAMPLE_REPORT, SAMPLE_REPORT_V2 } from '../fixtures/sampleReport';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
@@ -84,6 +84,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 // In-memory mock storage for standalone mock mode
 const mockReports: Report[] = [
   { ...SAMPLE_REPORT },
+  { ...SAMPLE_REPORT_V2 },
   {
     id: "9c1234a5-6789-4bc2-8def-112233445566",
     title: "Aarav and Meera",
@@ -203,6 +204,7 @@ export const api = {
     persona: string;
     myName: string;
     consent: string;
+    userNote?: string;
   }): Promise<{ id: string }> {
     if (USE_MOCK) {
       await new Promise((r) => setTimeout(r, 800));
@@ -231,6 +233,9 @@ export const api = {
     formData.append('persona', params.persona || 'cleo');
     formData.append('myName', params.myName);
     formData.append('consent', params.consent);
+    if (params.userNote) {
+      formData.append('userNote', params.userNote);
+    }
 
     return request<{ id: string }>('/api/reports', {
       method: 'POST',

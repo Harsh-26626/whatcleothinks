@@ -15,6 +15,7 @@ export const NewReportPage: React.FC = () => {
   const [previewData, setPreviewData] = useState<UploadPreview | null>(null);
   const [myName, setMyName] = useState<string>('');
   const [consent, setConsent] = useState<boolean>(false);
+  const [userNote, setUserNote] = useState<string>('');
 
   // Persona state
   const [selectedPersona, setSelectedPersona] = useState<string>('cleo');
@@ -47,7 +48,9 @@ export const NewReportPage: React.FC = () => {
         } else if (err.code === 'unsupported_file') {
           setErrorMsg('Unsupported file format. Please upload a .txt or .zip file exported from WhatsApp.');
         } else if (err.code === 'file_too_large') {
-          setErrorMsg('This file is too large. Please make sure to export without media.');
+          setErrorMsg('That file is too big. Please upload the .zip export instead of the .txt.');
+        } else if (err.code === 'chat_too_large') {
+          setErrorMsg(err.message || 'This chat is too large to analyse (maximum 150,000 messages).');
         } else {
           setErrorMsg(err.message || 'Could not read the chat export.');
         }
@@ -80,6 +83,7 @@ export const NewReportPage: React.FC = () => {
         persona: selectedPersona,
         myName,
         consent: 'true',
+        userNote: userNote.trim() || undefined,
       });
       navigate(`/processing/${res.id}`);
     } catch (err: any) {
@@ -273,6 +277,12 @@ export const NewReportPage: React.FC = () => {
             </div>
           )}
 
+          {/* Long chat export tip */}
+          <div className="mt-4 p-3.5 bg-[#F1EDFF] rounded-[16px] text-xs sm:text-sm font-semibold text-[#1C1A33] border border-[#E7E5F0] flex items-center gap-2">
+            <span>💡</span>
+            <span>For long chats, upload the .zip export.</span>
+          </div>
+
           {/* Mobile responsive buttons */}
           <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 mt-8 sm:mt-10 pt-6 border-t border-[#E7E5F0]">
             <button
@@ -346,10 +356,10 @@ export const NewReportPage: React.FC = () => {
           {/* Short note on privacy below drop zone */}
           <div className="mt-4 p-3 bg-[#FFF3C9] rounded-[16px] text-xs sm:text-sm font-semibold text-[#1C1A33] flex items-center justify-center gap-2 text-center">
             <span>🔒</span>
-            <span>Your file is deleted immediately after processing.</span>
+            <span>Your file is deleted immediately after processing. For long chats, upload the .zip export.</span>
           </div>
 
-          {/* After Upload: Which one is you? and Consent */}
+          {/* After Upload: Which one is you?, userNote, and Consent */}
           {previewData && (
             <div className="mt-6 sm:mt-8 pt-6 border-t border-[#E7E5F0] flex flex-col gap-5 sm:gap-6">
               <div>
@@ -379,6 +389,33 @@ export const NewReportPage: React.FC = () => {
                       {myName === name && <span className="text-[#1F7A4D] font-bold text-base sm:text-lg">✓</span>}
                     </label>
                   ))}
+                </div>
+              </div>
+
+              {/* Optional userNote text box (500 chars max with counter) */}
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="user-note"
+                  className="block font-heading font-bold text-sm sm:text-base text-[#1C1A33]"
+                >
+                  What&apos;s on your mind about this chat? (optional)
+                </label>
+                <p className="text-xs text-[#5A5873]">
+                  It&apos;s only used to write your report.
+                </p>
+                <div className="relative">
+                  <textarea
+                    id="user-note"
+                    rows={3}
+                    maxLength={500}
+                    value={userNote}
+                    onChange={(e) => setUserNote(e.target.value)}
+                    placeholder="e.g. We had a quiet spell in August and I want to understand how things shifted..."
+                    className="w-full p-3.5 text-sm bg-white border border-[#E7E5F0] rounded-xl text-[#1C1A33] placeholder-[#A5A3B8] focus:outline-hidden focus:border-[#1C1A33] transition-colors resize-none"
+                  />
+                  <div className="text-right text-[11px] font-semibold text-[#5A5873] mt-1">
+                    {userNote.length}/500
+                  </div>
                 </div>
               </div>
 

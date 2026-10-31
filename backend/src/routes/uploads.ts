@@ -61,6 +61,14 @@ uploadsRouter.post(
         });
       }
 
+      const maxMessages = parseInt(process.env.MAX_MESSAGES || '150000', 10) || 150000;
+      if (parsed.messages.length > maxMessages) {
+        return res.status(400).json({
+          error: 'chat_too_large',
+          message: `This chat is too large to analyse (maximum ${maxMessages.toLocaleString()} messages).`,
+        });
+      }
+
       return res.status(200).json({
         participants: parsed.participants,
         messageCount: parsed.messages.length,

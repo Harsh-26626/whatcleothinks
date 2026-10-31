@@ -77,6 +77,9 @@ export const PrivacyPage: React.FC = () => {
           <p className="text-[15px] sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-[#1C1A33]">
             To generate the written observations and identify turning points, the chat text is sent to an AI provider. This happens under commercial API terms where data is processed to generate your report.
           </p>
+          <p className="text-[15px] sm:text-[18px] leading-[1.6] sm:leading-[1.7] text-[#1C1A33]">
+            If you add a note, it is sent to the AI provider together with your chat. It isn't stored after your report is made, and your report may refer to it.
+          </p>
         </section>
 
         {/* Section 4: Delete your data */}

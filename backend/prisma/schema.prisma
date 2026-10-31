@@ -42,6 +42,7 @@ model Report {
   dateRange    Json?
   stats        Json?
   monthly      Json?
+  periods      Json?
   narrative    Json?
   createdAt    DateTime     @default(now())
   completedAt  DateTime?

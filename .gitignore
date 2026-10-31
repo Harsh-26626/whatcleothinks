@@ -4,4 +4,9 @@ dist/
 *.log
 .DS_Store
 *.tsbuildinfo
-
+*.md
+*.txt
+docs/
+samples/
+fixtures/
+scripts/
