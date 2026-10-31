@@ -7,6 +7,7 @@ import { requireAuth } from '../auth.js';
 import { AuthenticatedRequest, ChatType } from '../types.js';
 import { extractTextFromFileBuffer, parseChat } from '../parser.js';
 import { runJob } from '../jobs.js';
+import { logger } from '../logger.js';
 
 export const reportsRouter = Router();
 
@@ -161,7 +162,10 @@ reportsRouter.post(
         },
         validatedUserNote
       ).catch((err) => {
-        console.error('[Async Job Unhandled]', err?.message || 'Unknown error');
+        logger.error(
+          { reportId: report.id, errMessage: err?.message || 'Unknown error' },
+          'Async report job unhandled rejection'
+        );
       });
 
       try {

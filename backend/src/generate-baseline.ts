@@ -5,6 +5,7 @@ import { extractTextFromFileBuffer, parseChat } from './parser.js';
 import { computeStats } from './stats.js';
 import { computePeriods, periodsToMonthlyShim } from './periods.js';
 import { runPipeline } from './pipeline.js';
+import { logger } from './logger.js';
 
 dotenv.config({ path: path.join(__dirname, '../.env') });
 process.env.PIPELINE_V2 = 'true';
@@ -34,13 +35,11 @@ const JOBS: ChatJob[] = [
 async function processChat(job: ChatJob) {
   const chatPath = path.resolve(__dirname, '../../', job.filename);
   if (!fs.existsSync(chatPath)) {
-    console.warn(`[Skip] Sample chat file not found at ${chatPath}`);
+    logger.warn({ chatPath }, 'Sample chat file not found; skipping');
     return;
   }
 
-  console.log(`\n========================================`);
-  console.log(`Processing ${job.filename} with Pipeline V2...`);
-  console.log(`========================================`);
+  logger.info({ filename: job.filename }, 'Processing baseline chat with Pipeline V2');
 
   const rawBuffer = fs.readFileSync(chatPath);
   const text = extractTextFromFileBuffer(rawBuffer, job.filename);
@@ -48,7 +47,7 @@ async function processChat(job: ChatJob) {
   const messages = parsed.messages;
 
   if (messages.length === 0) {
-    console.error(`No messages parsed from ${job.filename}`);
+    logger.error({ filename: job.filename }, 'No messages parsed from baseline file');
     return;
   }
 
@@ -65,9 +64,12 @@ async function processChat(job: ChatJob) {
   const periods = computePeriods(messages, participants);
   const monthly = periodsToMonthlyShim(periods);
 
-  console.log(`[Parsed] ${messages.length} messages, ${participants.length} participants (${participants.join(', ')}).`);
-  console.log(`[Periods] ${periods.length} adaptive periods generated.`);
-  console.log(`[Pipeline] Running V2 Map -> Patterns -> Writer -> Verification...`);
+  logger.info(
+    { filename: job.filename, messageCount: messages.length, participantCount: participants.length },
+    'Parsed baseline chat'
+  );
+  logger.info({ periodCount: periods.length }, 'Adaptive periods generated');
+  logger.info({ filename: job.filename }, 'Running V2 Map -> Patterns -> Writer -> Verification');
 
   const pipelineResult = await runPipeline(
     messages,
@@ -81,7 +83,7 @@ async function processChat(job: ChatJob) {
       pipelineV2: true,
     },
     async (stage) => {
-      console.log(`  -> stage: ${stage}`);
+      logger.debug({ filename: job.filename, stage }, 'Pipeline stage updated');
     },
     periods
   );
@@ -113,7 +115,7 @@ async function processChat(job: ChatJob) {
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, JSON.stringify(reportJson, null, 2), 'utf-8');
 
-  console.log(`[Success] Saved V2 baseline report to ${outputPath}`);
+  logger.info({ outputPath }, 'Saved V2 baseline report');
 }
 
 async function main() {
@@ -123,6 +125,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('Failed to generate baseline reports:', err);
+  logger.fatal({ errMessage: err?.message || 'Unknown error' }, 'Failed to generate baseline reports');
   process.exit(1);
 });

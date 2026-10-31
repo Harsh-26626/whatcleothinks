@@ -3,6 +3,7 @@ import { Message, ChatType } from './types.js';
 import { computeStats } from './stats.js';
 import { computePeriods, periodsToMonthlyShim } from './periods.js';
 import { runPipeline } from './pipeline.js';
+import { logger } from './logger.js';
 
 export interface JobMeta {
   userId: string;
@@ -30,10 +31,10 @@ export async function cleanupInterruptedJobs(): Promise<void> {
       },
     });
     if (result.count > 0) {
-      console.log(`[Startup] Marked ${result.count} interrupted report(s) as failed.`);
+      logger.warn({ count: result.count }, 'Marked interrupted report(s) as failed on startup');
     }
   } catch (err: any) {
-    console.error('[Startup] Failed to clean up interrupted jobs:', err?.message || 'DB error');
+    logger.error({ errMessage: err?.message || 'DB error' }, 'Failed to clean up interrupted jobs on startup');
   }
 }
 
@@ -148,7 +149,7 @@ export async function runJob(
         ? 'llm_failed'
         : 'processing_failed';
     // Strictly never log messages or prompt in error log
-    console.error(`[Job Error] Report ${reportId} failed with code: ${errorCode}`);
+    logger.error({ reportId, errorCode }, 'Report job failed');
 
     try {
       await prisma.report.update({

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
+import { logger } from '../logger.js';
 
 export class AppError extends Error {
   constructor(
@@ -54,7 +55,7 @@ export function errorHandler(
   }
 
   // Never log request body or sensitive details. Only log generic message.
-  console.error('[Error]', err?.message || 'Internal server error');
+  logger.error({ errMessage: err?.message || 'Internal server error' }, 'Unhandled request error');
 
   return res.status(500).json({
     error: 'internal_error',

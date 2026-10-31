@@ -2,6 +2,49 @@ import React, { useState } from 'react';
 import { MonthlyItem, Period, SilenceGap, TurningPoint } from '../../types';
 import { getStepSubtitle, normalizePeriods } from '../../utils/formatters';
 
+interface AxisTick {
+  primary: string;
+  year: string | null;
+}
+
+/**
+ * Splits a period label like "Jan-Feb 2023" or "Nov 2023-Jan 2024" into
+ * a compact primary label ("Jan–Feb") and optional year ("2023" / "'23–'24")
+ * so X-axis ticks stay readable without overlapping on long timelines.
+ */
+function splitPeriodLabel(label: string): AxisTick {
+  const trimmed = label.trim();
+
+  // Cross-year range: "Nov 2023-Jan 2024"
+  const crossYear = trimmed.match(/^([A-Za-z]+)\s+(\d{4})\s*[-–]\s*([A-Za-z]+)\s+(\d{4})$/);
+  if (crossYear) {
+    return {
+      primary: `${crossYear[1]}–${crossYear[3]}`,
+      year: `'${crossYear[2].slice(2)}–'${crossYear[4].slice(2)}`,
+    };
+  }
+
+  // Same-year range: "Jan-Feb 2023"
+  const sameYear = trimmed.match(/^([A-Za-z]+)\s*[-–]\s*([A-Za-z]+)\s+(\d{4})$/);
+  if (sameYear) {
+    return {
+      primary: `${sameYear[1]}–${sameYear[2]}`,
+      year: sameYear[3],
+    };
+  }
+
+  // Single month: "Jul 2023"
+  const singleMonth = trimmed.match(/^([A-Za-z]+),?\s+(\d{4})$/);
+  if (singleMonth) {
+    return {
+      primary: singleMonth[1],
+      year: singleMonth[2],
+    };
+  }
+
+  return { primary: trimmed, year: null };
+}
+
 interface MonthlyEvolutionProps {
   periods?: Period[];
   monthly?: MonthlyItem[];
@@ -50,15 +93,18 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
   const stepMonths = rawPoints[0]?.months || 1;
   const stepSubtitle = getStepSubtitle(stepMonths);
 
-  // SVG dimensions
-  const width = 800;
-  const height = 260;
+  // SVG dimensions: expand dynamically with period count so labels never squeeze
   const paddingLeft = 52;
   const paddingRight = 52;
   const paddingTop = 42;
   const paddingBottom = 46;
-  const plotWidth = width - paddingLeft - paddingRight;
+  const minPointGap = 86;
+  const plotWidth = Math.max(696, Math.min(1680, Math.max(0, rawPoints.length - 1) * minPointGap));
+  const width = paddingLeft + paddingRight + plotWidth;
+  const height = 260;
   const plotHeight = height - paddingTop - paddingBottom;
+  const minRenderWidth = Math.max(540, Math.min(1560, rawPoints.length * 76));
+  const labelStep = rawPoints.length > 18 ? Math.ceil(rawPoints.length / 15) : 1;
 
   const maxActivity = Math.max(10, ...rawPoints.map((p) => p.activityPerMonth));
 
@@ -167,17 +213,24 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
         </p>
       </div>
 
-      {/* Mobile Swipe Hint */}
-      <div className="sm:hidden flex items-center justify-between text-[11px] font-semibold text-[#5A5873] -mb-2">
-        <span>Timeline ({points.length} periods)</span>
-        <span className="text-[#CF3A26]">Swipe across timeline →</span>
-      </div>
+      {/* Scroll Hint (mobile always when > 5 periods; desktop when expanded beyond card width) */}
+      {(points.length > 5 || minRenderWidth > 940) && (
+        <div
+          className={`${
+            minRenderWidth > 940 ? 'flex' : 'flex sm:hidden'
+          } items-center justify-between text-[11px] font-semibold text-[#5A5873] -mb-2`}
+        >
+          <span>Timeline ({points.length} periods)</span>
+          <span className="text-[#CF3A26]">Scroll across timeline →</span>
+        </div>
+      )}
 
       {/* SVG Chart Panel */}
       <div className="w-full relative overflow-x-auto touch-scroll py-2">
         <svg
           viewBox={`0 0 ${width} ${height + 28}`}
-          className="w-full min-w-[540px] sm:min-w-[660px] h-auto overflow-visible select-none"
+          style={{ minWidth: `${minRenderWidth}px` }}
+          className="w-full h-auto overflow-visible select-none"
         >
           {/* Baseline horizontal grid lines */}
           <line
@@ -393,27 +446,49 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
                   </circle>
                 )}
 
-                {/* X-axis Tick Label (handles 10-15 points on 360px mobile by smart decimation) */}
+                {/* X-axis Tick Label: compact two-line format to prevent overlap */}
                 {(() => {
                   const total = points.length;
-                  // On mobile screens (<640px viewport), decimate if > 6 points
-                  const isVisibleOnMobile =
-                    total <= 6 ||
+                  const isTickVisible =
+                    labelStep === 1 ||
                     p.index === 0 ||
                     p.index === total - 1 ||
-                    p.index % (total > 10 ? 3 : 2) === 0;
+                    (p.index % labelStep === 0 && total - 1 - p.index >= Math.ceil(labelStep / 2));
+
+                  if (!isTickVisible) return null;
+
+                  const { primary, year } = splitPeriodLabel(p.label);
+                  const prevVisibleIdx =
+                    p.index === 0
+                      ? -1
+                      : p.index === total - 1 && labelStep > 1
+                      ? Math.floor((total - 2) / labelStep) * labelStep
+                      : p.index - labelStep;
+                  const prevYear =
+                    prevVisibleIdx >= 0 ? splitPeriodLabel(points[prevVisibleIdx].label).year : null;
+                  const showYear = Boolean(year && (p.index === 0 || year !== prevYear));
 
                   return (
-                    <text
-                      x={p.x}
-                      y={height - paddingBottom + 20}
-                      textAnchor="middle"
-                      className={`text-[11px] sm:text-xs font-semibold ${
-                        isVisibleOnMobile ? 'fill-[#5A5873]' : 'hidden sm:block fill-[#5A5873]'
-                      }`}
-                    >
-                      {p.label}
-                    </text>
+                    <g>
+                      <text
+                        x={p.x}
+                        y={height - paddingBottom + 18}
+                        textAnchor="middle"
+                        className="text-[11px] sm:text-xs font-semibold fill-[#5A5873]"
+                      >
+                        {primary}
+                      </text>
+                      {showYear && (
+                        <text
+                          x={p.x}
+                          y={height - paddingBottom + 32}
+                          textAnchor="middle"
+                          className="text-[10px] font-medium fill-[#8A88A0]"
+                        >
+                          {year}
+                        </text>
+                      )}
+                    </g>
                   );
                 })()}
               </g>

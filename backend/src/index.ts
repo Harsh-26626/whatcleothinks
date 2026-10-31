@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { app } from './app.js';
 import { cleanupInterruptedJobs } from './jobs.js';
+import { logger } from './logger.js';
 
 const PORT = parseInt(process.env.PORT || '8000', 10);
 
@@ -9,12 +10,12 @@ async function startServer() {
   await cleanupInterruptedJobs();
 
   app.listen(PORT, () => {
-    console.log(`[whatcleothinks API] Running on port ${PORT}`);
+    logger.info({ port: PORT }, 'whatcleothinks API listening');
   });
 }
 
 startServer().catch((err) => {
-  console.error('[Fatal Startup Error]', err?.message || 'Failed to start server');
+  logger.fatal({ errMessage: err?.message || 'Failed to start server' }, 'Fatal startup error');
   process.exit(1);
 });
 

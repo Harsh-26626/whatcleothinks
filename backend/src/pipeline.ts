@@ -23,6 +23,7 @@ import { selectTurningPoints } from './turningPoints.js';
 import { findPatterns } from './patterns.js';
 import { resolveExchangeRanges } from './exchanges.js';
 import { verifyNarrative, removeFlaggedSentences } from './verification.js';
+import { logger } from './logger.js';
 
 const stringArraySchema = z.preprocess((val) => {
   if (Array.isArray(val)) return val;
@@ -450,8 +451,16 @@ ${periodTranscript}`;
           messages: [{ role: 'user', content: prompt }],
         });
         const durationMs = Date.now() - startTime;
-        console.log(
-          `[LLM Call] stage=reading_months model=${activeModel} durationMs=${durationMs} inputTokens=${resp.usage?.input_tokens ?? 0} outputTokens=${resp.usage?.output_tokens ?? 0}`
+        logger.info(
+          {
+            stage: 'reading_months',
+            period: p.label,
+            model: activeModel,
+            durationMs,
+            inputTokens: resp.usage?.input_tokens ?? 0,
+            outputTokens: resp.usage?.output_tokens ?? 0,
+          },
+          'LLM call completed'
         );
 
         const content = extractResponseText(resp);
@@ -473,7 +482,10 @@ ${periodTranscript}`;
           activeModel = 'claude-haiku-5-5';
         }
         if (retries < 0) {
-          console.error(`[LLM Map Error] Period ${p.label} failed. Using fallback.`);
+          logger.warn(
+            { stage: 'reading_months', period: p.label, status: err?.status, errMessage: err?.message },
+            'LLM map period failed; using deterministic fallback'
+          );
           const fallbackRes = computeFallbackPeriodTone(p, pMsgs, signals);
           p.tone = fallbackRes.tone;
           p.toneReason = fallbackRes.toneReason;
@@ -730,8 +742,15 @@ Output ONLY JSON in this format:
           messages: [{ role: 'user', content: v2WriterPrompt }],
         });
         const durationMs = Date.now() - startTime;
-        console.log(
-          `[LLM Call] stage=writing_report model=${activeReduceModel} durationMs=${durationMs} inputTokens=${resp.usage?.input_tokens ?? 0} outputTokens=${resp.usage?.output_tokens ?? 0}`
+        logger.info(
+          {
+            stage: 'writing_report',
+            model: activeReduceModel,
+            durationMs,
+            inputTokens: resp.usage?.input_tokens ?? 0,
+            outputTokens: resp.usage?.output_tokens ?? 0,
+          },
+          'LLM call completed'
         );
 
         const content = extractResponseText(resp);
@@ -739,7 +758,10 @@ Output ONLY JSON in this format:
         v2Result = v2WriterOutputSchema.parse(parsed);
         break;
       } catch (err: any) {
-        console.error('[LLM V2 Writer Error]', err?.status || err?.message || err);
+        logger.error(
+          { stage: 'writing_report', status: err?.status, errMessage: err?.message || 'Unknown error' },
+          'LLM V2 writer call failed'
+        );
         reduceRetries--;
         if (err?.status === 404 && activeReduceModel !== 'claude-sonnet-5-5') {
           activeReduceModel = 'claude-sonnet-5-5';
@@ -759,7 +781,10 @@ Output ONLY JSON in this format:
     const initialVerification = verifyNarrative(v2Result, stats, periodsToProcess, messages);
 
     if (!initialVerification.valid) {
-      console.log(`[Verification] flags=${initialVerification.flagged.length} retries=1`);
+      logger.warn(
+        { flags: initialVerification.flagged.length, retries: 1 },
+        'Narrative verification flagged issues; retrying'
+      );
 
       const flaggedDetails = initialVerification.flagged
         .map((f, i) => `${i + 1}. [${f.location}] "${f.sentence}": ${f.reason}`)
@@ -786,8 +811,15 @@ Keep the output concise, complete, and under 2,500 tokens. Return ONLY valid JSO
           messages: [{ role: 'user', content: retryPrompt }],
         });
         const retryDurationMs = Date.now() - retryStartTime;
-        console.log(
-          `[LLM Call] stage=writing_report_retry model=${activeReduceModel} durationMs=${retryDurationMs} inputTokens=${retryResp.usage?.input_tokens ?? 0} outputTokens=${retryResp.usage?.output_tokens ?? 0}`
+        logger.info(
+          {
+            stage: 'writing_report_retry',
+            model: activeReduceModel,
+            durationMs: retryDurationMs,
+            inputTokens: retryResp.usage?.input_tokens ?? 0,
+            outputTokens: retryResp.usage?.output_tokens ?? 0,
+          },
+          'LLM call completed'
         );
 
         const retryContent = extractResponseText(retryResp);
@@ -796,23 +828,36 @@ Keep the output concise, complete, and under 2,500 tokens. Return ONLY valid JSO
 
         const postRetryVerification = verifyNarrative(retryV2Result, stats, periodsToProcess, messages);
         if (!postRetryVerification.valid) {
-          console.log(
-            `[Verification] flags=${postRetryVerification.flagged.length} retries=0 fallback=remove_flagged_sentences`
+          logger.warn(
+            {
+              flags: postRetryVerification.flagged.length,
+              retries: 0,
+              fallback: 'remove_flagged_sentences',
+            },
+            'Verification still flagged sentences after retry; removing flagged sentences'
           );
           finalV2Result = removeFlaggedSentences(retryV2Result, postRetryVerification.flagged);
         } else {
-          console.log(`[Verification] flags=0 retries=0 retry_success=true`);
+          logger.info({ flags: 0, retries: 0, retrySuccess: true }, 'Narrative verification passed after retry');
           finalV2Result = retryV2Result;
         }
       } catch (retryErr: any) {
-        console.error('[Verification Retry Error]', retryErr?.status || retryErr?.message || retryErr);
-        console.log(
-          `[Verification] flags=${initialVerification.flagged.length} retries=0 fallback=remove_flagged_sentences`
+        logger.error(
+          { stage: 'writing_report_retry', status: retryErr?.status, errMessage: retryErr?.message || 'Unknown error' },
+          'Narrative verification retry failed'
+        );
+        logger.warn(
+          {
+            flags: initialVerification.flagged.length,
+            retries: 0,
+            fallback: 'remove_flagged_sentences',
+          },
+          'Falling back to removing flagged sentences'
         );
         finalV2Result = removeFlaggedSentences(v2Result, initialVerification.flagged);
       }
     } else {
-      console.log(`[Verification] flags=0 retries=0`);
+      logger.info({ flags: 0, retries: 0 }, 'Narrative verification passed');
     }
 
     // Resolve chapter exchanges
@@ -978,8 +1023,15 @@ Output ONLY JSON in this format:
         messages: [{ role: 'user', content: reducePrompt }],
       });
       const durationMs = Date.now() - startTime;
-      console.log(
-        `[LLM Call] stage=writing_report model=${activeReduceModel} durationMs=${durationMs} inputTokens=${resp.usage?.input_tokens ?? 0} outputTokens=${resp.usage?.output_tokens ?? 0}`
+      logger.info(
+        {
+          stage: 'writing_report',
+          model: activeReduceModel,
+          durationMs,
+          inputTokens: resp.usage?.input_tokens ?? 0,
+          outputTokens: resp.usage?.output_tokens ?? 0,
+        },
+        'LLM call completed'
       );
 
       const content = extractResponseText(resp);
@@ -987,7 +1039,10 @@ Output ONLY JSON in this format:
       reduceResult = reduceOutputSchema.parse(parsed);
       break;
     } catch (err: any) {
-      console.error('[LLM Reduce Error]', err?.status || err?.message || err);
+      logger.error(
+        { stage: 'writing_report', status: err?.status, errMessage: err?.message || 'Unknown error' },
+        'LLM reduce call failed'
+      );
       reduceRetries--;
       if (err?.status === 404 && activeReduceModel !== 'claude-sonnet-5-5') {
         activeReduceModel = 'claude-sonnet-5-5';

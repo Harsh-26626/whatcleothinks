@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Message, Period, FactsObject, RawPattern, VerifiedPattern, Quote } from './types.js';
 import { rankKeyMoments, buildTranscript } from './keyMoments.js';
 import { extractJson, extractResponseText } from './pipeline.js';
+import { logger } from './logger.js';
 
 const patternsSchema = z.object({
   patterns: z.array(
@@ -215,8 +216,15 @@ ${transcript}`;
           messages: [{ role: 'user', content: prompt }],
         });
         const durationMs = Date.now() - startTime;
-        console.log(
-          `[LLM Call] stage=finding_patterns model=${activeModel} durationMs=${durationMs} inputTokens=${resp.usage?.input_tokens ?? 0} outputTokens=${resp.usage?.output_tokens ?? 0}`
+        logger.info(
+          {
+            stage: 'finding_patterns',
+            model: activeModel,
+            durationMs,
+            inputTokens: resp.usage?.input_tokens ?? 0,
+            outputTokens: resp.usage?.output_tokens ?? 0,
+          },
+          'LLM call completed'
         );
 
         const content = extractResponseText(resp);
@@ -230,15 +238,21 @@ ${transcript}`;
           activeModel = 'claude-sonnet-5-5';
         }
         if (retries < 0) {
-          console.error('[Patterns Error]', err?.status || err?.message || err);
+          logger.error(
+            { stage: 'finding_patterns', status: err?.status, errMessage: err?.message || 'Unknown error' },
+            'Patterns LLM call failed after retries'
+          );
           return [];
         }
       }
     }
 
     return [];
-  } catch (err) {
-    console.error('[Patterns Exception]', err);
+  } catch (err: any) {
+    logger.error(
+      { stage: 'finding_patterns', errMessage: err?.message || 'Unknown error' },
+      'Unexpected exception during pattern extraction'
+    );
     return [];
   }
 }

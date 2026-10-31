@@ -1,16 +1,17 @@
 import fs from 'fs';
 import { extractTextFromFileBuffer, parseChat } from './parser.js';
 import { computeStats, computeMonthlyStats } from './stats.js';
+import { logger } from './logger.js';
 
 async function main() {
   const filePath = process.argv[2];
   if (!filePath) {
-    console.error('Usage: npm run debug:stats -- <path/to/chat.txt|chat.zip>');
+    logger.error('Usage: npm run debug:stats -- <path/to/chat.txt|chat.zip>');
     process.exit(1);
   }
 
   if (!fs.existsSync(filePath)) {
-    console.error(`File not found: ${filePath}`);
+    logger.error({ filePath }, 'File not found');
     process.exit(1);
   }
 
@@ -32,11 +33,11 @@ async function main() {
     monthly,
   };
 
-  console.log(JSON.stringify(output, null, 2));
+  process.stdout.write(`${JSON.stringify(output, null, 2)}\n`);
 }
 
 main().catch((err) => {
-  console.error('[Debug Error]', err?.message || 'Failed to compute stats');
+  logger.error({ errMessage: err?.message || 'Failed to compute stats' }, 'Debug stats failed');
   process.exit(1);
 });
 

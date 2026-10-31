@@ -29,8 +29,10 @@ app.use(
   })
 );
 
-// Logging: tiny format - strictly never logs request bodies
-app.use(morgan('tiny'));
+// Logging: tiny format - only runs when NODE_ENV is set to debug (never in production)
+if (process.env.NODE_ENV === 'debug') {
+  app.use(morgan('tiny'));
+}
 
 app.use(express.json({ limit: '2mb' }));
 
