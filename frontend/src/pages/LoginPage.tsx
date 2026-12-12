@@ -63,7 +63,7 @@ export const LoginPage: React.FC = () => {
               Hi, I'm Cleo.
             </div>
             <div className="bg-white border border-[#E7E5F0] bubble-in p-4 text-sm text-[#1C1A33] leading-relaxed shadow-sm">
-              Your account keeps these reads private — sirf tumhare liye.
+              Your account keeps these reads private - sirf tumhare liye.
             </div>
           </div>
         </div>

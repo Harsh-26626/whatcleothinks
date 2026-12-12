@@ -8,7 +8,7 @@ import {
 } from '../src/periods.js';
 import { Message } from '../src/types.js';
 
-describe('Chunk 2 — Adaptive Periods and Long Chats', () => {
+describe('Chunk 2 - Adaptive Periods and Long Chats', () => {
   describe('choosePeriodSize', () => {
     it('chooses size 1 for 6 months (yields 6 periods)', () => {
       expect(choosePeriodSize(6)).toBe(1);

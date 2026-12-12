@@ -206,13 +206,13 @@ export const LANDING_ROMANCE_SHOWCASE: Report = {
     intro: [],
     sections: [],
     thesis:
-      'Neither of you had to chase — both of you kept finding small excuses to cross paths, from shared notes to 2am playlists.',
+      'Neither of you had to chase - both of you kept finding small excuses to cross paths, from shared notes to 2am playlists.',
     safetyNote: null,
     patterns: [
       {
         id: 'p-demo',
         name: 'Small excuses to check in',
-        line: 'Whenever the day got busy, one of you dropped a tiny excuse — chai, a song, a question — just to keep the thread alive.',
+        line: 'Whenever the day got busy, one of you dropped a tiny excuse - chai, a song, a question - just to keep the thread alive.',
         looksLike: 'Short, low-pressure check-ins that consistently turned into hour-long late-night conversations.',
         protectsFrom: 'It kept things warm and effortless without making either person feel like they were doing all the work.',
         evidenceIds: [1, 2],
@@ -227,7 +227,7 @@ export const LANDING_ROMANCE_SHOWCASE: Report = {
       patternLine:
         'Whenever the day got busy, one of you dropped a tiny excuse just to keep the thread alive.',
       proof: [
-        'Early on, your replies stayed brisk and polite around classes. By August, the timestamps stretched past 2 a.m. — and neither of you seemed in a hurry to say goodnight.',
+        'Early on, your replies stayed brisk and polite around classes. By August, the timestamps stretched past 2 a.m. - and neither of you seemed in a hurry to say goodnight.',
       ],
       turn: 'What makes this chat rare is how balanced the effort stayed: 51% / 49% split, almost identical initiation, and zero dramatic scorekeeping.',
       whyYoureHere:
@@ -239,7 +239,7 @@ export const LANDING_ROMANCE_SHOWCASE: Report = {
         kind: 'what_you_did_well',
         paragraphs: [
           'August was where casual campus banter turned into genuine closeness. Over 48% of your messages landed after 10pm, with median replies dropping under two minutes.',
-          'Notice how neither person played cool with artificial delays — you both replied as soon as you saw the text.',
+          'Notice how neither person played cool with artificial delays - you both replied as soon as you saw the text.',
         ],
         exchanges: [
           {
@@ -294,7 +294,7 @@ export const LANDING_ROMANCE_SHOWCASE: Report = {
       },
     ],
     closing: [
-      'Whatever you are wondering about next — the receipts say both of you care, both of you show up, and neither one is carrying this alone.',
+      'Whatever you are wondering about next - the receipts say both of you care, both of you show up, and neither one is carrying this alone.',
     ],
   },
 };

@@ -46,7 +46,25 @@ model Report {
   narrative    Json?
   createdAt    DateTime     @default(now())
   completedAt  DateTime?
+  wrappedShares WrappedShare[]
 
   @@index([userId, createdAt(sort: Desc)])
+}
+
+model WrappedShare {
+  id             String    @id @default(uuid())
+  reportId       String
+  report         Report    @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  ownerId        String
+  tokenHash      String    @unique
+  displayOptions Json
+  snapshot       Json
+  createdAt      DateTime  @default(now())
+  revokedAt      DateTime?
+  expiresAt      DateTime?
+  viewCount      Int       @default(0)
+
+  @@index([reportId, revokedAt])
+  @@index([ownerId])
 }
 

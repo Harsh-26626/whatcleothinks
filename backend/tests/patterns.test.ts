@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { verifyPatterns } from '../src/patterns.js';
 import { Message, RawPattern } from '../src/types.js';
 
-describe('Chunk 7 — Pattern Verification Rules', () => {
+describe('Chunk 7 - Pattern Verification Rules', () => {
   const sampleMessages: Message[] = [
     {
       id: 1,

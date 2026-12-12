@@ -210,7 +210,7 @@ export const DashboardPage: React.FC = () => {
           Your reports
         </h1>
         <p className="text-sm sm:text-base text-[#5A5873] mt-1">
-          Your saved reads — revisit the highs, the pauses, and everything in between.
+          Your saved reads - revisit the highs, the pauses, and everything in between.
         </p>
       </div>
 
@@ -303,15 +303,14 @@ export const DashboardPage: React.FC = () => {
                 whileHover={
                   canHover && !shouldReduceMotion && !isMenuOpen
                     ? {
-                        y: -4,
-                        boxShadow: '0 14px 30px -14px rgba(28, 26, 51, 0.14)',
-                      }
+                      y: -4,
+                      boxShadow: '0 14px 30px -14px rgba(28, 26, 51, 0.14)',
+                    }
                     : undefined
                 }
                 transition={{ duration: MOTION_DURATIONS.fast, ease: MOTION_EASE }}
-                className={`relative bg-white border border-[#E7E5F0] rounded-[22px] p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors duration-150 ${
-                  canHover ? 'hover:border-[#1C1A33]/20' : ''
-                }`}
+                className={`relative bg-white border border-[#E7E5F0] rounded-[22px] p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors duration-150 ${canHover ? 'hover:border-[#1C1A33]/20' : ''
+                  }`}
               >
                 {/* Top Row: Title on top + Status chip + "..." overflow menu */}
                 <div className="flex items-start justify-between gap-3">
@@ -336,9 +335,8 @@ export const DashboardPage: React.FC = () => {
                       aria-label={`More actions for ${report.title || participantsText}`}
                       aria-expanded={isMenuOpen}
                       aria-haspopup="menu"
-                      className={`min-h-[40px] min-w-[40px] rounded-full border border-[#E7E5F0] bg-white text-[#5A5873] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1A33] ${
-                        canHover ? 'hover:bg-[#F1EDFF] hover:text-[#1C1A33]' : ''
-                      }`}
+                      className={`min-h-[40px] min-w-[40px] rounded-full border border-[#E7E5F0] bg-white text-[#5A5873] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1A33] ${canHover ? 'hover:bg-[#F1EDFF] hover:text-[#1C1A33]' : ''
+                        }`}
                     >
                       <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -366,9 +364,8 @@ export const DashboardPage: React.FC = () => {
                               setDeletingId(report.id);
                               setShowDeleteModal(true);
                             }}
-                            className={`w-full min-h-[40px] px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-semibold text-[#B42318] flex items-center gap-2 transition-colors ${
-                              canHover ? 'hover:bg-[#FFE0E8]' : ''
-                            }`}
+                            className={`w-full min-h-[40px] px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-semibold text-[#B42318] flex items-center gap-2 transition-colors ${canHover ? 'hover:bg-[#FFE0E8]' : ''
+                              }`}
                           >
                             <Trash2 className="w-4 h-4" aria-hidden="true" />
                             <span>Delete report</span>
@@ -410,9 +407,8 @@ export const DashboardPage: React.FC = () => {
                     onClick={() =>
                       navigate(isProcessing ? `/processing/${report.id}` : `/reports/${report.id}`)
                     }
-                    className={`btn-chunky-ink w-full sm:w-auto min-h-[44px] px-6 py-2 bg-[#1C1A33] text-white font-semibold text-sm rounded-full transition-colors duration-150 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1A33] focus-visible:ring-offset-2 ${
-                      canHover ? 'hover:bg-[#2C294D]' : ''
-                    }`}
+                    className={`btn-chunky-ink w-full sm:w-auto min-h-[44px] px-6 py-2 bg-[#1C1A33] text-white font-semibold text-sm rounded-full transition-colors duration-150 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1A33] focus-visible:ring-offset-2 ${canHover ? 'hover:bg-[#2C294D]' : ''
+                      }`}
                   >
                     Open
                   </button>

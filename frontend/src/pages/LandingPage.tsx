@@ -25,7 +25,7 @@ const PRIVACY_TRUTHS = [
   'Your report is saved to your account until you delete it.',
   'Reports can include short quotes from your chat.',
   'You can delete any report, or your whole account, at any time.',
-  'Nothing is shared with the people in the chat, and nothing is sold.',
+  'Nothing is shared unless you create a Wrapped link, which you can turn off at any time - and nothing is ever sold.',
 ];
 
 export const LandingPage: React.FC = () => {
@@ -128,91 +128,89 @@ export const LandingPage: React.FC = () => {
         {/* 4. WHAT'S IN YOUR REPORT BAND ON SKY #DCEBFF */}
         <ReportFeatureCards />
 
-      {/* 4. YOUR PRIVACY BAND ON LILAC #E9E3FF */}
-      <section className="relative overflow-hidden w-full bg-[#E9E3FF] py-14 sm:py-20 md:py-24">
-        <GrainOverlay />
-        <div className="relative z-10 max-w-[1100px] mx-auto px-4 sm:px-6">
-          <Reveal distance={22} duration={MOTION_DURATIONS.slow}>
-            <div className="max-w-[760px] mx-auto bg-white border border-[#E7E5F0] rounded-[22px] sm:rounded-[28px] p-6 sm:p-12">
-              <h2 className="text-[24px] sm:text-[30px] md:text-[34px] font-heading font-bold text-[#1C1A33] mb-4 sm:mb-6">
-                Your privacy
-              </h2>
-              <motion.ol
-                initial="hidden"
-                whileInView="visible"
-                viewport={MOTION_VIEWPORT}
-                variants={{
-                  hidden: {},
-                  visible: {
-                    transition: {
-                      staggerChildren: shouldReduceMotion ? 0 : 0.08,
-                      delayChildren: shouldReduceMotion ? 0 : 0.1,
-                    },
-                  },
-                }}
-                className="list-decimal pl-5 space-y-3 sm:space-y-4 text-sm sm:text-base text-[#1C1A33] leading-relaxed"
-              >
-                {PRIVACY_TRUTHS.map((truth, idx) => (
-                  <motion.li
-                    key={idx}
-                    variants={{
-                      hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 12 },
-                      visible: {
-                        opacity: 1,
-                        y: 0,
-                        transition: { duration: MOTION_DURATIONS.base, ease: MOTION_EASE },
+        {/* 4. YOUR PRIVACY BAND ON LILAC #E9E3FF */}
+        <section className="relative overflow-hidden w-full bg-[#E9E3FF] py-14 sm:py-20 md:py-24">
+          <GrainOverlay />
+          <div className="relative z-10 max-w-[1100px] mx-auto px-4 sm:px-6">
+            <Reveal distance={22} duration={MOTION_DURATIONS.slow}>
+              <div className="max-w-[760px] mx-auto bg-white border border-[#E7E5F0] rounded-[22px] sm:rounded-[28px] p-6 sm:p-12">
+                <h2 className="text-[24px] sm:text-[30px] md:text-[34px] font-heading font-bold text-[#1C1A33] mb-4 sm:mb-6">
+                  Your privacy
+                </h2>
+                <motion.ol
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={MOTION_VIEWPORT}
+                  variants={{
+                    hidden: {},
+                    visible: {
+                      transition: {
+                        staggerChildren: shouldReduceMotion ? 0 : 0.08,
+                        delayChildren: shouldReduceMotion ? 0 : 0.1,
                       },
-                    }}
-                  >
-                    {truth}
-                  </motion.li>
-                ))}
-              </motion.ol>
-              <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-[#E7E5F0]">
-                <Link
-                  to="/privacy"
-                  className={`group inline-flex items-center gap-1.5 text-sm sm:text-base text-[#1C1A33] hover:text-[#CF3A26] font-semibold transition-colors duration-150 ${
-                    canHover ? 'hover-underline-slide' : 'underline underline-offset-4'
-                  }`}
+                    },
+                  }}
+                  className="list-decimal pl-5 space-y-3 sm:space-y-4 text-sm sm:text-base text-[#1C1A33] leading-relaxed"
                 >
-                  <span>Read the full privacy page</span>
-                  <ArrowRight
-                    aria-hidden="true"
-                    className={`w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      canHover ? 'group-hover:translate-x-1' : ''
-                    }`}
-                  />
-                </Link>
+                  {PRIVACY_TRUTHS.map((truth, idx) => (
+                    <motion.li
+                      key={idx}
+                      variants={{
+                        hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 12 },
+                        visible: {
+                          opacity: 1,
+                          y: 0,
+                          transition: { duration: MOTION_DURATIONS.base, ease: MOTION_EASE },
+                        },
+                      }}
+                    >
+                      {truth}
+                    </motion.li>
+                  ))}
+                </motion.ol>
+                <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-[#E7E5F0]">
+                  <Link
+                    to="/privacy"
+                    className={`group inline-flex items-center gap-1.5 text-sm sm:text-base text-[#1C1A33] hover:text-[#CF3A26] font-semibold transition-colors duration-150 ${canHover ? 'hover-underline-slide' : 'underline underline-offset-4'
+                      }`}
+                  >
+                    <span>Read the full privacy page</span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className={`w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${canHover ? 'group-hover:translate-x-1' : ''
+                        }`}
+                    />
+                  </Link>
+                </div>
               </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+            </Reveal>
+          </div>
+        </section>
 
-      {/* 5. FINAL CTA BAND ON CORAL #CF3A26 */}
-      <section className="relative overflow-hidden w-full bg-[#CF3A26] text-white py-12 sm:py-16 md:py-20">
-        <div className="relative z-10 max-w-[1100px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6 sm:gap-8 text-center sm:text-left">
-          <Reveal distance={18}>
-            <div>
-              <h2 className="text-[28px] sm:text-[36px] md:text-[40px] font-heading font-bold text-white tracking-tight leading-tight">
-                Ready for the real read?
-              </h2>
-              <p className="text-white/85 text-sm sm:text-base md:text-lg mt-2 max-w-[500px]">
-                Export without media, drop it in, and let Cleo take a look.
-              </p>
-            </div>
-          </Reveal>
-          <Reveal distance={18} delay={0.12} className="w-full sm:w-auto">
-            <MagneticLink
-              to={user ? '/new' : '/signup'}
-              attentionPulse
-              className="btn-chunky-white w-full sm:w-auto min-h-[48px] px-8 py-3 bg-white text-[#1C1A33] hover:bg-[#FFE0E8] font-semibold text-base rounded-full transition-colors duration-150 inline-flex items-center justify-center shrink-0"
-            >
-              Upload a chat
-            </MagneticLink>
-          </Reveal>
-        </div>
-      </section>
+        {/* 5. FINAL CTA BAND ON CORAL #CF3A26 */}
+        <section className="relative overflow-hidden w-full bg-[#CF3A26] text-white py-12 sm:py-16 md:py-20">
+          <div className="relative z-10 max-w-[1100px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6 sm:gap-8 text-center sm:text-left">
+            <Reveal distance={18}>
+              <div>
+                <h2 className="text-[28px] sm:text-[36px] md:text-[40px] font-heading font-bold text-white tracking-tight leading-tight">
+                  Ready for the real read?
+                </h2>
+                <p className="text-white/85 text-sm sm:text-base md:text-lg mt-2 max-w-[500px]">
+                  Export without media, drop it in, and let Cleo take a look.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal distance={18} delay={0.12} className="w-full sm:w-auto">
+              <MagneticLink
+                to={user ? '/new' : '/signup'}
+                attentionPulse
+                className="btn-chunky-white w-full sm:w-auto min-h-[48px] px-8 py-3 bg-white text-[#1C1A33] hover:bg-[#FFE0E8] font-semibold text-base rounded-full transition-colors duration-150 inline-flex items-center justify-center shrink-0"
+              >
+                Upload a chat
+              </MagneticLink>
+            </Reveal>
+          </div>
+        </section>
       </div>
     </DomainTheme>
   );

@@ -8,7 +8,7 @@ import {
 } from '../src/formatters.js';
 import { Period, MonthlyItem } from '../src/types.js';
 
-describe('Chunk 10 — Frontend Data Normalization, Reply Time, and Periods Chart', () => {
+describe('Chunk 10 - Frontend Data Normalization, Reply Time, and Periods Chart', () => {
   describe('Reply Time Formatting (Words + Tail, Never "0m")', () => {
     it('formats medianSeconds under 60 as "under a minute" and never "0m"', () => {
       expect(formatReplyTimeInWords(0)).toBe('under a minute');

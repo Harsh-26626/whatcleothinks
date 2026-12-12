@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { runJob } from '../src/jobs.js';
 import { prisma } from '../src/prisma.js';
 
-describe('Chunk 12 — PIPELINE_V2 flag toggle verification', () => {
+describe('Chunk 12 - PIPELINE_V2 flag toggle verification', () => {
   it('when PIPELINE_V2 is false, legacy pipeline processes report successfully without V2 errors', async () => {
     const prevFlag = process.env.PIPELINE_V2;
     process.env.PIPELINE_V2 = 'false';

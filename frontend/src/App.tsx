@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
@@ -14,6 +14,12 @@ import { NewReportPage } from './pages/NewReportPage';
 import { ProcessingPage } from './pages/ProcessingPage';
 import { ReportPage } from './pages/ReportPage';
 import { SettingsPage } from './pages/SettingsPage';
+
+const WrappedPage = lazy(() => import('./pages/WrappedPage'));
+const GuestWrappedPage = lazy(() => import('./pages/GuestWrappedPage'));
+const DevWrappedBackgroundsPage = import.meta.env.DEV
+  ? lazy(() => import('./pages/DevWrappedBackgroundsPage'))
+  : null;
 
 export const App: React.FC = () => {
   return (
@@ -61,6 +67,36 @@ export const App: React.FC = () => {
                 }
               />
               <Route
+                path="/reports/:id/wrapped"
+                element={
+                  <ProtectedRoute>
+                    <Suspense
+                      fallback={
+                        <div className="h-[100dvh] w-full bg-[#1C1A33] text-white flex items-center justify-center">
+                          <p className="text-sm font-semibold text-white/80">Ek second…</p>
+                        </div>
+                      }
+                    >
+                      <WrappedPage />
+                    </Suspense>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/w/:token"
+                element={
+                  <Suspense
+                    fallback={
+                      <div className="h-[100dvh] w-full bg-[#1C1A33] text-white flex items-center justify-center">
+                        <p className="text-sm font-semibold text-white/80">Ek second…</p>
+                      </div>
+                    }
+                  >
+                    <GuestWrappedPage />
+                  </Suspense>
+                }
+              />
+              <Route
                 path="/settings"
                 element={
                   <ProtectedRoute>
@@ -68,6 +104,23 @@ export const App: React.FC = () => {
                   </ProtectedRoute>
                 }
               />
+
+              {DevWrappedBackgroundsPage && (
+                <Route
+                  path="/dev/wrapped-backgrounds"
+                  element={
+                    <Suspense
+                      fallback={
+                        <div className="min-h-screen bg-[#111022] text-white flex items-center justify-center">
+                          Loading grid…
+                        </div>
+                      }
+                    >
+                      <DevWrappedBackgroundsPage />
+                    </Suspense>
+                  }
+                />
+              )}
 
               {/* Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />

@@ -8,6 +8,7 @@ import { personasRouter } from './routes/personas.js';
 import { uploadsRouter } from './routes/uploads.js';
 import { reportsRouter } from './routes/reports.js';
 import { accountRouter } from './routes/account.js';
+import { publicWrappedRouter } from './routes/publicWrapped.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 export const app = express();
@@ -43,6 +44,7 @@ app.use('/api/personas', personasRouter);
 app.use('/api/uploads', uploadsRouter);
 app.use('/api/reports', reportsRouter);
 app.use('/api/account', accountRouter);
+app.use('/api/public', publicWrappedRouter);
 
 // 404 handler
 app.use((_req, res) => {

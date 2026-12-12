@@ -27,7 +27,7 @@ export const ProcessingPage: React.FC = () => {
         setReport(data);
 
         if (data.status === 'done') {
-          navigate(`/reports/${id}`, { replace: true, state: { justFinished: true } });
+          navigate(`/reports/${id}/wrapped`, { replace: true, state: { justFinished: true } });
           return;
         }
 
@@ -68,15 +68,15 @@ export const ProcessingPage: React.FC = () => {
     stage === 'reading_months' || stage === 'writing_report' || stage === 'done'
       ? 'done'
       : stage === 'parsing' || stage === 'computing_stats' || stage === 'queued'
-      ? 'current'
-      : 'waiting';
+        ? 'current'
+        : 'waiting';
 
   const step2State: 'done' | 'current' | 'waiting' =
     stage === 'writing_report' || stage === 'done'
       ? 'done'
       : stage === 'reading_months'
-      ? 'current'
-      : 'waiting';
+        ? 'current'
+        : 'waiting';
 
   const step3State: 'done' | 'current' | 'waiting' =
     stage === 'done' ? 'done' : stage === 'writing_report' ? 'current' : 'waiting';
@@ -119,8 +119,8 @@ export const ProcessingPage: React.FC = () => {
             {report?.errorCode === 'timeout'
               ? "This one timed out. That's on us, not you. Tension mat lo, your chat file is still deleted."
               : report?.errorCode === 'chat_too_large'
-              ? 'Too much history for one pass. Try a shorter date range. Your chat file is still deleted.'
-              : 'Something broke while Cleo was reading, kuch gadbad ho gayi. Your chat file is deleted either way. Try again?'}
+                ? 'Too much history for one pass. Try a shorter date range. Your chat file is still deleted.'
+                : 'Something broke while Cleo was reading, kuch gadbad ho gayi. Your chat file is deleted either way. Try again?'}
           </p>
           <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full mt-2">
             <Link
@@ -184,7 +184,7 @@ export const ProcessingPage: React.FC = () => {
 
           {/* Reassurance text */}
           <div className="mt-6 sm:mt-8 text-xs sm:text-sm text-[#5A5873] leading-relaxed max-w-[440px]">
-            Your chat file is deleted the second this finishes. Feel free to close this tab — your report will be waiting in Reports.
+            Your chat file is deleted the second this finishes. Feel free to close this tab - your report will be waiting in Reports.
           </div>
         </div>
       )}

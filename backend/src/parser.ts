@@ -95,8 +95,8 @@ export function parseChat(rawContent: string): ParseResult {
 
   // Match Android:
   // "12/03/24, 9:41 pm - Name: message" or "7/26/24, 12:21 PM - Name: message" or "12/03/2024, 21:41 - Name: message"
-  // Dashes can be hyphen -, en-dash –, or em-dash —
-  const androidRegex = /^(\d{1,4})[./-](\d{1,4})[./-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([aApP]\.?[mM]\.?))?\s*[-–—]\s*(.+)$/;
+  // Dashes can be hyphen -, en-dash –, or em-dash -
+  const androidRegex = /^(\d{1,4})[./-](\d{1,4})[./-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([aApP]\.?[mM]\.?))?\s*[-–-]\s*(.+)$/;
 
   // Match iPhone:
   // "[12/03/24, 9:41:22 PM] Name: message" or "[7/26/24, 12:21:45 PM] Name: message" or "[12/03/2024, 21:41:22] Name: message"

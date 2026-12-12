@@ -94,9 +94,8 @@ const StatTile: React.FC<StatTileProps> = ({
         </span>
         <span
           style={expanded ? { backgroundColor: theme.tint } : undefined}
-          className={`text-[10px] font-semibold shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full transition-colors ${
-            expanded ? 'text-[#1C1A33]' : 'text-[#5A5873]/70'
-          }`}
+          className={`text-[10px] font-semibold shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full transition-colors ${expanded ? 'text-[#1C1A33]' : 'text-[#5A5873]/70'
+            }`}
         >
           {expanded && <DomainMotif calm={calm} size={10} />}
           {expanded ? 'Hide' : 'Tap'}
@@ -383,17 +382,17 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
   const initDiff = Math.abs(myInitiationPct - otherInitiationPct);
   const initLeader = myInitiationPct >= otherInitiationPct ? myName : otherName;
   const initInsight = !isInitiationSufficient
-    ? `Only ${totalInitiationEvents} restarts after quiet gaps — too early to call who texts first.`
+    ? `Only ${totalInitiationEvents} restarts after quiet gaps - too early to call who texts first.`
     : initDiff <= 8
-    ? 'Neither of you carries the "hey" duty alone — pretty even.'
-    : `${initLeader} is usually the one breaking the ice after quiet pauses.`;
+      ? 'Neither of you carries the "hey" duty alone - pretty even.'
+      : `${initLeader} is usually the one breaking the ice after quiet pauses.`;
 
   const replyInsight =
     Math.abs(myCompactReply.sec - otherCompactReply.sec) < 60
-      ? 'Matched energy — you both reply at roughly the same speed.'
+      ? 'Matched energy - you both reply at roughly the same speed.'
       : myCompactReply.sec < otherCompactReply.sec
-      ? "You're quicker on the draw when it's your turn to reply."
-      : `${otherName} tends to reply quicker on turn changes.`;
+        ? "You're quicker on the draw when it's your turn to reply."
+        : `${otherName} tends to reply quicker on turn changes.`;
 
   const streakInsight =
     stats.longestStreakDays >= 14
@@ -404,17 +403,17 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
     stats.longestSilenceDays >= 21
       ? `A notable ${stats.longestSilenceDays}-day pause before the chat picked back up.`
       : stats.longestSilenceDays === 0
-      ? 'No multi-day silences recorded across this span.'
-      : `Your longest breather was ${stats.longestSilenceDays} quiet days.`;
+        ? 'No multi-day silences recorded across this span.'
+        : `Your longest breather was ${stats.longestSilenceDays} quiet days.`;
 
   const busiestInsight = stats.recordDay?.count
-    ? `${Math.round(stats.recordDay.count / avgPerDay)}x your daily average (${avgPerDay}/day) — pure chaos day.`
+    ? `${Math.round(stats.recordDay.count / avgPerDay)}x your daily average (${avgPerDay}/day) - pure chaos day.`
     : 'Peak texting day of the entire chat.';
 
   const lateNightInsight =
     stats.lateNightPct >= 40
-      ? `${stats.lateNightPct}% of this chat happened after 10pm — serious night-owl energy.`
-      : `Only ${stats.lateNightPct}% late-night — surprisingly disciplined sleep schedule.`;
+      ? `${stats.lateNightPct}% of this chat happened after 10pm - serious night-owl energy.`
+      : `Only ${stats.lateNightPct}% late-night - surprisingly disciplined sleep schedule.`;
 
   const showCellTooltip = (el: HTMLElement, day: { date: string; count: number }) => {
     if (!heatmapCardRef.current) return;
@@ -520,8 +519,8 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
             !isInitiationSufficient
               ? `Under 10 starts (${totalInitiationEvents} total)`
               : myInitiationFact && otherInitiationFact
-              ? `${myName} (${myInitiationFact.events}) · ${otherName} (${otherInitiationFact.events})`
-              : `${myName} / ${otherName}`
+                ? `${myName} (${myInitiationFact.events}) · ${otherName} (${otherInitiationFact.events})`
+                : `${myName} / ${otherName}`
           }
           insight={initInsight}
         />
@@ -748,11 +747,10 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                 <div className="flex items-center gap-1.5 p-1 bg-[#F1EDFF] rounded-lg">
                   <button
                     onClick={() => setSelectedYear('all')}
-                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
-                      selectedYear === 'all'
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${selectedYear === 'all'
                         ? 'bg-white text-[#1C1A33] shadow-xs'
                         : 'text-[#5A5873] hover:text-[#1C1A33]'
-                    }`}
+                      }`}
                   >
                     All
                   </button>
@@ -760,11 +758,10 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                     <button
                       key={year}
                       onClick={() => setSelectedYear(year)}
-                      className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
-                        selectedYear === year
+                      className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${selectedYear === year
                           ? 'bg-white text-[#1C1A33] shadow-xs'
                           : 'text-[#5A5873] hover:text-[#1C1A33]'
-                      }`}
+                        }`}
                     >
                       {year}
                     </button>
@@ -788,9 +785,8 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
               return (
                 <div
                   key={month.key}
-                  className={`flex flex-col gap-1.5 min-w-0 transition-opacity duration-150 ${
-                    isDimmed ? 'opacity-50' : 'opacity-100'
-                  }`}
+                  className={`flex flex-col gap-1.5 min-w-0 transition-opacity duration-150 ${isDimmed ? 'opacity-50' : 'opacity-100'
+                    }`}
                 >
                   <button
                     type="button"
@@ -799,9 +795,8 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                     onFocus={() => setHoveredMonthKey(month.key)}
                     onBlur={() => setHoveredMonthKey(null)}
                     title={`${month.label}: ${month.totalCount.toLocaleString()} messages`}
-                    className={`self-start text-[11px] font-semibold transition-colors rounded px-1 -ml-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#1C1A33] ${
-                      isMonthActive ? 'text-[#3B5BDB]' : 'text-[#5A5873]'
-                    }`}
+                    className={`self-start text-[11px] font-semibold transition-colors rounded px-1 -ml-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#1C1A33] ${isMonthActive ? 'text-[#3B5BDB]' : 'text-[#5A5873]'
+                      }`}
                   >
                     {month.label}
                   </button>
@@ -827,9 +822,9 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                           animate={
                             heatmapInView
                               ? {
-                                  opacity: 1,
-                                  scale: isPeakCell ? 1.25 : isMonthActive && day.count > 0 ? 1.08 : 1,
-                                }
+                                opacity: 1,
+                                scale: isPeakCell ? 1.25 : isMonthActive && day.count > 0 ? 1.08 : 1,
+                              }
                               : { opacity: 0, scale: shouldReduceMotion ? 1 : 0.75 }
                           }
                           transition={{
@@ -837,15 +832,14 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                             delay: isMonthActive || isPeakCell ? 0 : rippleDelay,
                             ease: MOTION_EASE,
                           }}
-                          className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2.5px] border border-[#E7E5F0]/70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#1C1A33] ${
-                            isPeakCell
+                          className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2.5px] border border-[#E7E5F0]/70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#1C1A33] ${isPeakCell
                               ? 'ring-2 ring-[#CF3A26]'
                               : isMonthActive && day.count > 0
-                              ? 'ring-1 ring-[#3B5BDB]/60'
-                              : canHover
-                              ? 'hover:ring-1 hover:ring-[#1C1A33]/60'
-                              : ''
-                          }`}
+                                ? 'ring-1 ring-[#3B5BDB]/60'
+                                : canHover
+                                  ? 'hover:ring-1 hover:ring-[#1C1A33]/60'
+                                  : ''
+                            }`}
                           style={{ backgroundColor: getHeatmapColor(day.count) }}
                         />
                       );
@@ -938,11 +932,10 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                 {showMoonBadge && (
                   <span
                     aria-hidden="true"
-                    className={`mb-1 inline-flex items-center justify-center rounded-full ${
-                      peakLateNightHour === hour
+                    className={`mb-1 inline-flex items-center justify-center rounded-full ${peakLateNightHour === hour
                         ? 'w-4 h-4 bg-[#FFE0E8] text-[#CF3A26]'
                         : 'text-[#CF3A26]/75'
-                    }`}
+                      }`}
                   >
                     <Moon className="w-2.5 h-2.5" strokeWidth={2.5} />
                   </span>
@@ -1041,11 +1034,10 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                         ? { backgroundColor: theme.tint, borderColor: theme.tintBorder }
                         : undefined
                     }
-                    className={`px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
-                      isSelected
+                    className={`px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${isSelected
                         ? 'text-[#1C1A33] scale-105'
                         : 'bg-[#F1EDFF] border-transparent text-[#1C1A33]'
-                    }`}
+                      }`}
                   >
                     {word}
                   </button>
@@ -1071,9 +1063,8 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                       if (!isCalm && !shouldReduceMotion) setEmojiBurstKey((k) => k + 1);
                     }}
                     style={isChosen ? { backgroundColor: theme.tint } : undefined}
-                    className={`px-1.5 py-0.5 rounded-xl transition-transform cursor-pointer ${
-                      canHover ? 'hover:scale-115' : ''
-                    } ${isChosen ? 'scale-110' : ''}`}
+                    className={`px-1.5 py-0.5 rounded-xl transition-transform cursor-pointer ${canHover ? 'hover:scale-115' : ''
+                      } ${isChosen ? 'scale-110' : ''}`}
                   >
                     {emoji}
                   </button>
@@ -1117,11 +1108,10 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                         ? { backgroundColor: theme.tint, borderColor: theme.tintBorder }
                         : undefined
                     }
-                    className={`px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
-                      isSelected
+                    className={`px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${isSelected
                         ? 'text-[#1C1A33] scale-105'
                         : 'bg-[#DCEBFF] border-transparent text-[#1C1A33]'
-                    }`}
+                      }`}
                   >
                     {word}
                   </button>
@@ -1147,9 +1137,8 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                       if (!isCalm && !shouldReduceMotion) setEmojiBurstKey((k) => k + 1);
                     }}
                     style={isChosen ? { backgroundColor: theme.tint } : undefined}
-                    className={`px-1.5 py-0.5 rounded-xl transition-transform cursor-pointer ${
-                      canHover ? 'hover:scale-115' : ''
-                    } ${isChosen ? 'scale-110' : ''}`}
+                    className={`px-1.5 py-0.5 rounded-xl transition-transform cursor-pointer ${canHover ? 'hover:scale-115' : ''
+                      } ${isChosen ? 'scale-110' : ''}`}
                   >
                     {emoji}
                   </button>

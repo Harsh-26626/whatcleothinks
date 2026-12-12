@@ -8,6 +8,12 @@ import { AuthenticatedRequest, ChatType } from '../types.js';
 import { extractTextFromFileBuffer, parseChat } from '../parser.js';
 import { runJob } from '../jobs.js';
 import { logger } from '../logger.js';
+import {
+  buildWrappedSnapshot,
+  generateWrappedToken,
+  hashWrappedToken,
+  type DisplayNameMode,
+} from '../wrappedSnapshot.js';
 
 export const reportsRouter = Router();
 
@@ -52,7 +58,7 @@ reportsRouter.post(
 
     try {
       const userId = req.userId!;
-      const { chatType, persona = 'cleo', myName, consent, userNote } = req.body;
+      const { chatType, persona = 'cleo', myName, consent, userNote, participantAliases } = req.body;
 
       // 1. Consent check
       if (consent !== 'true') {
@@ -131,6 +137,55 @@ reportsRouter.post(
         });
       }
 
+      // 5b. Optional participantAliases (e.g. renaming "You" -> "Ananya")
+      let rawAliases: Record<string, unknown> = {};
+      if (participantAliases !== undefined && participantAliases !== '') {
+        try {
+          const parsedJson =
+            typeof participantAliases === 'string'
+              ? JSON.parse(participantAliases)
+              : participantAliases;
+          if (!parsedJson || typeof parsedJson !== 'object' || Array.isArray(parsedJson)) {
+            return res.status(400).json({
+              error: 'invalid_participant_aliases',
+              message: 'Participant aliases must be a valid object.',
+            });
+          }
+          rawAliases = parsedJson as Record<string, unknown>;
+        } catch (_err) {
+          return res.status(400).json({
+            error: 'invalid_participant_aliases',
+            message: 'Participant aliases must be valid JSON.',
+          });
+        }
+      }
+
+      const aliasMap = new Map<string, string>();
+      const seenResolvedNames = new Set<string>();
+      for (const originalName of parsed.participants) {
+        const candidate = rawAliases[originalName];
+        const cleaned =
+          typeof candidate === 'string'
+            ? candidate.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 50)
+            : '';
+        const resolved = cleaned || originalName;
+        const lower = resolved.toLowerCase();
+        if (seenResolvedNames.has(lower)) {
+          return res.status(400).json({
+            error: 'duplicate_participant_names',
+            message: 'Two participants cannot have the same display name.',
+          });
+        }
+        seenResolvedNames.add(lower);
+        aliasMap.set(originalName, resolved);
+      }
+
+      const effectiveParticipants = parsed.participants.map((p) => aliasMap.get(p) ?? p);
+      const effectiveMyName = aliasMap.get(myName) ?? myName;
+      for (const msg of parsed.messages) {
+        msg.sender = aliasMap.get(msg.sender) ?? msg.sender;
+      }
+
       // 6. Create row in DB
       const report = await prisma.report.create({
         data: {
@@ -139,9 +194,9 @@ reportsRouter.post(
           persona,
           status: 'queued',
           stage: 'queued',
-          participants: parsed.participants.map((name) => ({
+          participants: effectiveParticipants.map((name) => ({
             name,
-            isMe: name === myName,
+            isMe: name === effectiveMyName,
           })),
           dateRange: parsed.dateRange,
         },
@@ -156,8 +211,8 @@ reportsRouter.post(
           userId,
           chatType: chatType as ChatType,
           personaId: persona,
-          myName,
-          participants: parsed.participants,
+          myName: effectiveMyName,
+          participants: effectiveParticipants,
           userNote: validatedUserNote,
         },
         validatedUserNote
@@ -303,4 +358,161 @@ reportsRouter.delete('/:id', requireAuth, async (req: AuthenticatedRequest, res:
     next(err);
   }
 });
+
+const wrappedShareSchema = z.object({
+  nameMode: z.enum(['report', 'first', 'initials', 'generic']).default('report'),
+  includeNamesInPreview: z.boolean().optional(),
+  rotate: z.boolean().optional(),
+});
+
+reportsRouter.get(
+  '/:id/wrapped-share',
+  requireAuth,
+  async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.userId!;
+      const { id } = req.params;
+      const report = await prisma.report.findFirst({ where: { id, userId }, select: { id: true } });
+      if (!report) {
+        return res.status(404).json({ error: 'not_found', message: 'Report not found.' });
+      }
+
+      const wrappedShareModel = (prisma as any).wrappedShare;
+      const share = await wrappedShareModel.findFirst({
+        where: {
+          reportId: id,
+          ownerId: userId,
+          revokedAt: null,
+          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      if (!share) {
+        return res.status(200).json({ active: false });
+      }
+
+      return res.status(200).json({
+        active: true,
+        displayOptions: share.displayOptions,
+        createdAt: share.createdAt,
+        expiresAt: share.expiresAt,
+        viewCount: share.viewCount,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+reportsRouter.post(
+  '/:id/wrapped-share',
+  requireAuth,
+  async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.userId!;
+      const { id } = req.params;
+      const parsedBody = wrappedShareSchema.safeParse(req.body || {});
+      if (!parsedBody.success) {
+        return res.status(400).json({
+          error: 'invalid_options',
+          message: 'Invalid Wrapped display options.',
+        });
+      }
+
+      const report = await prisma.report.findFirst({
+        where: { id, userId },
+      });
+      if (!report) {
+        return res.status(404).json({ error: 'not_found', message: 'Report not found.' });
+      }
+      if (report.status !== 'done') {
+        return res.status(400).json({
+          error: 'report_not_ready',
+          message: 'Report is still processing.',
+        });
+      }
+
+      const nameMode: DisplayNameMode = parsedBody.data.nameMode;
+      const includeNamesInPreview =
+        parsedBody.data.includeNamesInPreview ?? nameMode !== 'generic';
+      const displayOptions = { nameMode, includeNamesInPreview };
+      const snapshot = buildWrappedSnapshot(report, displayOptions);
+
+      const wrappedShareModel = (prisma as any).wrappedShare;
+      const existing = await wrappedShareModel.findFirst({
+        where: {
+          reportId: id,
+          ownerId: userId,
+          revokedAt: null,
+          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      if (existing && !parsedBody.data.rotate) {
+        const updated = await wrappedShareModel.update({
+          where: { id: existing.id },
+          data: { displayOptions, snapshot },
+        });
+        return res.status(200).json({
+          active: true,
+          displayOptions: updated.displayOptions,
+          createdAt: updated.createdAt,
+        });
+      }
+
+      await wrappedShareModel.updateMany({
+        where: { reportId: id, ownerId: userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+
+      const rawToken = generateWrappedToken();
+      const tokenHash = hashWrappedToken(rawToken);
+      const created = await wrappedShareModel.create({
+        data: {
+          reportId: id,
+          ownerId: userId,
+          tokenHash,
+          displayOptions,
+          snapshot,
+        },
+      });
+
+      return res.status(201).json({
+        active: true,
+        token: rawToken,
+        displayOptions: created.displayOptions,
+        createdAt: created.createdAt,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+reportsRouter.delete(
+  '/:id/wrapped-share',
+  requireAuth,
+  async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.userId!;
+      const { id } = req.params;
+      const report = await prisma.report.findFirst({ where: { id, userId }, select: { id: true } });
+      if (!report) {
+        return res.status(404).json({ error: 'not_found', message: 'Report not found.' });
+      }
+
+      const wrappedShareModel = (prisma as any).wrappedShare;
+      await wrappedShareModel.updateMany({
+        where: { reportId: id, ownerId: userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+
+      return res.status(200).json({ active: false, message: 'Wrapped link turned off.' });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 

@@ -52,7 +52,7 @@ const MINI_TILES = [
     label: 'Median reply time',
     displayText: '~2m / ~3m',
     supporting: 'Meera: ~2m · Aarav: ~3m',
-    insight: 'Matched energy — you both reply fast on turn changes.',
+    insight: 'Matched energy - you both reply fast on turn changes.',
   },
   {
     bg: 'bg-[#FFE0E8]',
@@ -61,7 +61,7 @@ const MINI_TILES = [
     value: 41,
     suffix: '%',
     supporting: 'Late-night share',
-    insight: '41% of this chat happened after 10pm — serious night-owl energy.',
+    insight: '41% of this chat happened after 10pm - serious night-owl energy.',
   },
 ];
 
@@ -188,7 +188,7 @@ export const LiveReportShowcase: React.FC = () => {
                   Everything Cleo notices, as you scroll
                 </h2>
                 <p className="text-sm sm:text-base text-[#5A5873] mt-2 max-w-[580px]">
-                  Three real pieces from Meera &amp; Aarav&apos;s report — tap a tile, react to a quote, or scrub the timeline without digging through tabs.
+                  Three real pieces from Meera &amp; Aarav&apos;s report - tap a tile, react to a quote, or scrub the timeline without digging through tabs.
                 </p>
               </div>
 
@@ -216,7 +216,7 @@ export const LiveReportShowcase: React.FC = () => {
                   An honest take, backed by real receipts
                 </h3>
                 <p className="text-sm sm:text-base text-[#5A5873] leading-relaxed">
-                  Cleo reads your chat&apos;s actual shifts and writes directly to you — fair to both sides, grounded in exact WhatsApp quotes, and never fabricated.
+                  Cleo reads your chat&apos;s actual shifts and writes directly to you - fair to both sides, grounded in exact WhatsApp quotes, and never fabricated.
                 </p>
 
                 {/* Interactive Tap-Cleo Avatar Card */}
@@ -296,11 +296,10 @@ export const LiveReportShowcase: React.FC = () => {
                               setThesisResonated(next);
                               if (next && !shouldReduceMotion) setThesisBurstKey((k) => k + 1);
                             }}
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
-                              thesisResonated
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${thesisResonated
                                 ? 'bg-[#FFE0E8] border-[#F5B8C8] text-[#1C1A33]'
                                 : 'bg-white border-[#E7E5F0] text-[#5A5873] hover:text-[#1C1A33]'
-                            }`}
+                              }`}
                           >
                             😍 {thesisResonated ? 'Felt this' : 'Resonates'}
                           </button>
@@ -335,11 +334,10 @@ export const LiveReportShowcase: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setExchangeMarked((v) => !v)}
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border inline-flex items-center gap-1 cursor-pointer transition-colors ${
-                            exchangeMarked
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border inline-flex items-center gap-1 cursor-pointer transition-colors ${exchangeMarked
                               ? 'bg-white border-[#CF3A26]/40 text-[#CF3A26]'
                               : 'bg-white/80 border-[#E7E5F0] text-[#5A5873]'
-                          }`}
+                            }`}
                         >
                           <Heart
                             className={`w-3 h-3 ${exchangeMarked ? 'fill-current' : ''}`}
@@ -522,9 +520,8 @@ export const LiveReportShowcase: React.FC = () => {
                               setSelectedEmoji(em);
                               if (!shouldReduceMotion) setEmojiBurstKey((k) => k + 1);
                             }}
-                            className={`text-xl sm:text-2xl p-1.5 rounded-xl transition-transform cursor-pointer ${
-                              chosen ? 'bg-[#FFE0E8] scale-110' : 'hover:scale-110'
-                            }`}
+                            className={`text-xl sm:text-2xl p-1.5 rounded-xl transition-transform cursor-pointer ${chosen ? 'bg-[#FFE0E8] scale-110' : 'hover:scale-110'
+                              }`}
                           >
                             {em}
                           </button>
@@ -549,7 +546,7 @@ export const LiveReportShowcase: React.FC = () => {
                   Numbers that settle the &ldquo;who cares more&rdquo; spiral
                 </h3>
                 <p className="text-sm sm:text-base text-[#5A5873] leading-relaxed">
-                  See share of voice, conversation starters, median reply speed, streaks, and late-night hours — all computed in code, then explained in one line when you tap a card.
+                  See share of voice, conversation starters, median reply speed, streaks, and late-night hours - all computed in code, then explained in one line when you tap a card.
                 </p>
                 <button
                   type="button"
@@ -596,11 +593,10 @@ export const LiveReportShowcase: React.FC = () => {
                           setSelectedTpIdx(idx);
                           setHoveredPeriodIdx(null);
                         }}
-                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
-                          active
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${active
                             ? 'bg-[#FFE0E8] border-[#F5B8C8] text-[#1C1A33]'
                             : 'bg-[#F6F6F4] border-[#E7E5F0] text-[#5A5873] hover:text-[#1C1A33]'
-                        }`}
+                          }`}
                       >
                         #{idx + 1} {tp.label}
                       </button>
@@ -805,7 +801,7 @@ export const LiveReportShowcase: React.FC = () => {
                         </Sticker>
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/90 text-[11px] font-semibold text-[#1C1A33]">
                           <ToneIcon tone={activeTpPeriod?.tone} size={12} />
-                          Tone {activeTpPeriod?.tone ?? '—'}
+                          Tone {activeTpPeriod?.tone ?? '-'}
                         </span>
                         {selectedTpIdx !== 1 && (
                           <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#1F7A4D]">

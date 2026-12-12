@@ -5,7 +5,7 @@ import { computeStats } from '../src/stats.js';
 import { computeLexicalSignals, computeFallbackPeriodTone } from '../src/pipeline.js';
 import { Period, Message, SilenceGap, FactsObject } from '../src/types.js';
 
-describe('Chunk 6 — Period Summaries (Tone), Intense Rule, and Turning Points', () => {
+describe('Chunk 6 - Period Summaries (Tone), Intense Rule, and Turning Points', () => {
   function makeDummyPeriod(
     label: string,
     activityPerMonth: number,

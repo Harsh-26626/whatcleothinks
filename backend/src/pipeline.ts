@@ -110,7 +110,7 @@ export function buildCleoV2SystemPrompt(
 
 VOICE & PERSONA
 You are NOT an analytical machine, an auditor, or a database reporter. You are a real, perceptive human friend talking directly to ${userName} ("you") over coffee or a late-night call.
-- Sound human, warm, conversational, intuitive, and a little playful. It is completely fine to be subjective, imperfect, or flawed—focus on emotional resonance, how the dynamic felt, and the unsaid truths between the lines rather than robotic precision.
+- Sound human, warm, conversational, intuitive, and a little playful. It is completely fine to be subjective, imperfect, or flawed-focus on emotional resonance, how the dynamic felt, and the unsaid truths between the lines rather than robotic precision.
 - Talk directly to ${userName} ("you").
 - Write in natural, expressive English, with a light touch of Hinglish or casual phrasing where it fits naturally.
 - Be honest about habits without ever being cruel or judgmental. No clinical buzzwords (avoid "anxious attachment", "trauma bonding", "narcissism").
@@ -149,7 +149,7 @@ export function tryRepairJson(str: string): any {
 
   try {
     return JSON.parse(s);
-  } catch (_) {}
+  } catch (_) { }
 
   // Iteratively scan backwards to the nearest completed boundary
   for (let i = s.length; i > 20; i--) {
@@ -188,7 +188,7 @@ export function tryRepairJson(str: string): any {
 
     try {
       return JSON.parse(candidate);
-    } catch (_) {}
+    } catch (_) { }
   }
   return null;
 }
@@ -640,21 +640,21 @@ ${JSON.stringify(stats.facts || {}, null, 2)}
 
 PERIOD TRAJECTORY:
 ${JSON.stringify(
-  periodsToProcess.map((p) => ({
-    label: p.label,
-    start: p.start,
-    end: p.end,
-    messages: p.messages,
-    activityPerMonth: p.activityPerMonth,
-    tone: p.tone,
-    toneReason: p.toneReason,
-    mood: p.mood,
-    intense: p.intense,
-    keyEvents: p.keyEvents,
-  })),
-  null,
-  2
-)}
+      periodsToProcess.map((p) => ({
+        label: p.label,
+        start: p.start,
+        end: p.end,
+        messages: p.messages,
+        activityPerMonth: p.activityPerMonth,
+        tone: p.tone,
+        toneReason: p.toneReason,
+        mood: p.mood,
+        intense: p.intense,
+        keyEvents: p.keyEvents,
+      })),
+      null,
+      2
+    )}
 
 TURNING POINT CANDIDATES (FROM CODE):
 ${JSON.stringify(turningPointCandidates, null, 2)}
@@ -1219,7 +1219,7 @@ export async function generateStubReport(
       title: 'The early rhythm of ease',
       kind: 'opening',
       paragraphs: [
-        `In the early days, replies came quickly and easily. There was a lightness to the rhythm—neither person took too long to answer, and check-ins were frequent.`,
+        `In the early days, replies came quickly and easily. There was a lightness to the rhythm-neither person took too long to answer, and check-ins were frequent.`,
         `Small details mattered. Inside jokes and shared observations formed the bedrock of your comfort with each other.`,
       ],
       exchangeRanges: candidateQuotes.length >= 2 ? [{ fromId: candidateQuotes[0].id, toId: candidateQuotes[1].id }] : [],
@@ -1260,7 +1260,7 @@ export async function generateStubReport(
       {
         heading: 'How the conversation found its footing',
         paragraphs: [
-          `In the early days, replies came quickly and easily. There was a lightness to the rhythm—neither person took too long to answer, and check-ins were frequent.`,
+          `In the early days, replies came quickly and easily. There was a lightness to the rhythm-neither person took too long to answer, and check-ins were frequent.`,
           `Small details mattered. Inside jokes and shared observations formed the bedrock of your comfort with each other.`,
         ],
         quotes: candidateQuotes.slice(0, 2),
@@ -1291,7 +1291,7 @@ export async function generateStubReport(
     })),
     closing: [
       `Your chat export shows a dynamic that mattered deeply to both of you. It had warmth, silence, and real moments of connection.`,
-      `Whatever phase you are in today, remember that conversations represent moments in time—honest, imperfect, and human.`,
+      `Whatever phase you are in today, remember that conversations represent moments in time-honest, imperfect, and human.`,
     ],
     safetyNote: null,
     patterns: [],

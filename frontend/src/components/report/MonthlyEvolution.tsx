@@ -126,7 +126,7 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
   const stepMonths = rawPoints[0]?.months || 1;
   const stepSubtitle = getStepSubtitle(stepMonths);
 
-  // Compact SVG geometry — eliminates dead space above legend
+  // Compact SVG geometry - eliminates dead space above legend
   const paddingLeft = 48;
   const paddingRight = 48;
   const paddingTop = 36;
@@ -196,9 +196,8 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
     return i === 0 ? `M ${p.x},${p.yActivity}` : `${acc} L ${p.x},${p.yActivity}`;
   }, '');
 
-  const activityAreaPath = `${activityPath} L ${points[points.length - 1].x},${
-    height - paddingBottom
-  } L ${points[0].x},${height - paddingBottom} Z`;
+  const activityAreaPath = `${activityPath} L ${points[points.length - 1].x},${height - paddingBottom
+    } L ${points[0].x},${height - paddingBottom} Z`;
 
   // Silence markers
   const timelineStart = new Date(points[0].start).getTime();
@@ -355,9 +354,8 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
       {/* Scroll Hint */}
       {(points.length > 5 || minRenderWidth > 940) && (
         <div
-          className={`${
-            minRenderWidth > 940 ? 'flex' : 'flex sm:hidden'
-          } items-center justify-between text-[11px] font-semibold text-[#5A5873] -mb-1`}
+          className={`${minRenderWidth > 940 ? 'flex' : 'flex sm:hidden'
+            } items-center justify-between text-[11px] font-semibold text-[#5A5873] -mb-1`}
         >
           <span>Timeline ({points.length} periods)</span>
           <span className="text-[#CF3A26]">Swipe across timeline →</span>
@@ -630,8 +628,8 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
                     chartInView
                       ? { opacity: 1, strokeDashoffset: 0 }
                       : shouldReduceMotion
-                      ? { opacity: 0, strokeDashoffset: 0 }
-                      : { opacity: 1, strokeDashoffset: segLen }
+                        ? { opacity: 0, strokeDashoffset: 0 }
+                        : { opacity: 1, strokeDashoffset: segLen }
                   }
                   transition={{
                     duration: shouldReduceMotion ? MOTION_DURATIONS.base : MOTION_DURATIONS.draw,
@@ -762,8 +760,8 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
                     p.index === 0
                       ? -1
                       : p.index === total - 1 && labelStep > 1
-                      ? Math.floor((total - 2) / labelStep) * labelStep
-                      : p.index - labelStep;
+                        ? Math.floor((total - 2) / labelStep) * labelStep
+                        : p.index - labelStep;
                   const prevYear =
                     prevVisibleIdx >= 0 ? splitPeriodLabel(points[prevVisibleIdx].label).year : null;
                   const showYear = Boolean(year && (p.index === 0 || year !== prevYear));
@@ -774,9 +772,8 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
                         x={p.x}
                         y={height - paddingBottom + 17}
                         textAnchor="middle"
-                        className={`text-[11px] font-semibold ${
-                          activeScrubber?.index === p.index ? 'fill-[#1C1A33]' : 'fill-[#5A5873]'
-                        }`}
+                        className={`text-[11px] font-semibold ${activeScrubber?.index === p.index ? 'fill-[#1C1A33]' : 'fill-[#5A5873]'
+                          }`}
                       >
                         {primary}
                       </text>
@@ -807,11 +804,10 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
             aria-pressed={showTone}
             onClick={() => setShowTone((v) => !v)}
             style={showTone ? { backgroundColor: theme.accentSoft, borderColor: theme.tintBorder } : undefined}
-            className={`px-3 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1A33] ${
-              showTone
+            className={`px-3 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1A33] ${showTone
                 ? 'text-[#1C1A33]'
                 : 'bg-[#F6F6F4] border-transparent text-[#5A5873] opacity-55'
-            }`}
+              }`}
           >
             <span className="w-3.5 h-1 bg-[#CF3A26] rounded-full" />
             <span>Tone (0–100)</span>
@@ -822,11 +818,10 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
             aria-pressed={showActivity}
             onClick={() => setShowActivity((v) => !v)}
             style={showActivity ? { backgroundColor: theme.accentSoft, borderColor: theme.tintBorder } : undefined}
-            className={`px-3 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1A33] ${
-              showActivity
+            className={`px-3 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1A33] ${showActivity
                 ? 'text-[#1C1A33]'
                 : 'bg-[#F6F6F4] border-transparent text-[#5A5873] opacity-55'
-            }`}
+              }`}
           >
             <span className="w-3.5 h-0.5 border-t-2 border-dashed border-[#3B5BDB]" />
             <span>Activity (msgs/mo)</span>
@@ -838,11 +833,10 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
               aria-pressed={showSilences}
               onClick={() => setShowSilences((v) => !v)}
               style={showSilences ? { backgroundColor: theme.accentSoft, borderColor: theme.tintBorder } : undefined}
-              className={`px-3 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1A33] ${
-                showSilences
+              className={`px-3 py-1.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1A33] ${showSilences
                   ? 'text-[#1C1A33]'
                   : 'bg-[#F6F6F4] border-transparent text-[#5A5873] opacity-55'
-              }`}
+                }`}
             >
               <Moon className="w-3.5 h-3.5 text-[#6D63B5]" aria-hidden="true" />
               <span>Silence gaps</span>
@@ -871,11 +865,10 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
                   onClick={() => setHoveredSilenceIdx((prev) => (prev === idx ? null : idx))}
                   onMouseEnter={() => canHover && setHoveredSilenceIdx(idx)}
                   onMouseLeave={() => setHoveredSilenceIdx((prev) => (prev === idx ? null : prev))}
-                  className={`p-3 rounded-xl border text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                    isSelectedSilence
+                  className={`p-3 rounded-xl border text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${isSelectedSilence
                       ? 'bg-[#F1EDFF] border-[#8B7FD7]'
                       : 'bg-[#F6F6F4] border-[#E7E5F0]'
-                  }`}
+                    }`}
                 >
                   <div>
                     <span className="font-bold text-[#1C1A33] inline-flex items-center gap-1.5">
@@ -917,11 +910,10 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
                         ? { backgroundColor: theme.tint, borderColor: theme.tintBorder }
                         : undefined
                     }
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
-                      active
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${active
                         ? 'text-[#1C1A33]'
                         : 'bg-[#F6F6F4] border-[#E7E5F0] text-[#5A5873] hover:text-[#1C1A33]'
-                    }`}
+                      }`}
                   >
                     #{n} {tpItem.label || tpItem.month || ''}
                   </button>
@@ -976,9 +968,8 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
                     whileInView={{ opacity: 1, scale: isHighlighted ? 1.25 : 1 }}
                     viewport={MOTION_VIEWPORT}
                     transition={MOTION_SPRING}
-                    className={`hidden sm:flex w-4 h-4 rounded-full border-[3px] border-white shrink-0 mt-4 z-10 shadow-xs ${
-                      isHighlighted || isExpanded ? 'bg-[#CF3A26]' : 'bg-[#1C1A33]'
-                    }`}
+                    className={`hidden sm:flex w-4 h-4 rounded-full border-[3px] border-white shrink-0 mt-4 z-10 shadow-xs ${isHighlighted || isExpanded ? 'bg-[#CF3A26]' : 'bg-[#1C1A33]'
+                      }`}
                   />
 
                   {/* Single-color Turning Point Card (Accordion, domain tint) */}
@@ -993,11 +984,10 @@ export const MonthlyEvolution: React.FC<MonthlyEvolutionProps> = ({
                     }
                     transition={MOTION_SPRING}
                     style={{ backgroundColor: theme.tint }}
-                    className={`relative overflow-hidden flex-1 rounded-[18px] sm:rounded-[20px] border transition-shadow duration-200 ${
-                      isHighlighted || isExpanded
+                    className={`relative overflow-hidden flex-1 rounded-[18px] sm:rounded-[20px] border transition-shadow duration-200 ${isHighlighted || isExpanded
                         ? 'border-[#CF3A26] ring-2 ring-[#CF3A26]/30 shadow-[0_12px_28px_-14px_rgba(207,58,38,0.3)]'
                         : 'border-[#1C1A33]/[0.08]'
-                    }`}
+                      }`}
                   >
                     <GrainOverlay />
                     <button

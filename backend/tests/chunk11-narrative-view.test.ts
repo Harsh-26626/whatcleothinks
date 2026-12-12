@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Narrative, NarrativeChapter, VerifiedPattern } from '../src/types.js';
 
-describe('Chunk 11 — Frontend Narrative, Evidence Reveal, and Exchanges', () => {
+describe('Chunk 11 - Frontend Narrative, Evidence Reveal, and Exchanges', () => {
   // Helper to test V2 detection logic
   function isV2Narrative(narrative?: Narrative): boolean {
     return Boolean(narrative?.chapters && narrative.chapters.length > 0);

@@ -4,7 +4,7 @@ import { prisma } from '../src/prisma.js';
 import { runJob } from '../src/jobs.js';
 import { errorHandler } from '../src/middleware/errorHandler.js';
 
-describe('Chunk 1 — Infrastructure Tests', () => {
+describe('Chunk 1 - Infrastructure Tests', () => {
   describe('mapLimit', () => {
     it('processes items with bounded concurrency and preserves output order', async () => {
       const items = [100, 20, 50, 10, 80, 30];
@@ -139,7 +139,7 @@ describe('Chunk 1 — Infrastructure Tests', () => {
     }, 15000);
   });
 
-  describe('Chunk 2 — MAX_MESSAGES Safety Cap & Long Chats', () => {
+  describe('Chunk 2 - MAX_MESSAGES Safety Cap & Long Chats', () => {
     it('marks report as failed with errorCode=chat_too_large when messages exceed MAX_MESSAGES', async () => {
       const user = await prisma.user.create({
         data: {

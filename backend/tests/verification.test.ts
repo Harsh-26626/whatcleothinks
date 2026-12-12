@@ -11,7 +11,7 @@ import {
 } from '../src/verification.js';
 import { Message, ReportStats, Period } from '../src/types.js';
 
-describe('Chunk 9 — Verification Layer, Retry, and Fallbacks', () => {
+describe('Chunk 9 - Verification Layer, Retry, and Fallbacks', () => {
   const sampleMessages: Message[] = [
     { id: 1, sender: 'Alice', text: 'Hey, are you free tomorrow?', ts: new Date('2024-05-10T10:00:00Z') },
     { id: 2, sender: 'Bob', text: 'Yes! What time?', ts: new Date('2024-05-10T10:05:00Z') },
@@ -305,7 +305,7 @@ describe('Chunk 9 — Verification Layer, Retry, and Fallbacks', () => {
 
   describe('6. Logging Safety (No Content Logged)', () => {
     it('verifies that console logs contain only flag counts and retry status, never message or prompt content', () => {
-      const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+      const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => { });
 
       const badDraft: V2WriterOutput = {
         title: 'Title',

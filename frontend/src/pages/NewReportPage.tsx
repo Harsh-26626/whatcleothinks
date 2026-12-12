@@ -1,6 +1,7 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Pencil } from 'lucide-react';
 import { ChatType, UploadPreview } from '../types';
 import { api, ApiRequestError } from '../lib/api';
 import { CleoAvatar } from '../components/CleoAvatar';
@@ -22,6 +23,7 @@ export const NewReportPage: React.FC = () => {
   const [isPreviewing, setIsPreviewing] = useState<boolean>(false);
   const [previewData, setPreviewData] = useState<UploadPreview | null>(null);
   const [myName, setMyName] = useState<string>('');
+  const [participantAliases, setParticipantAliases] = useState<Record<string, string>>({});
   const [consent, setConsent] = useState<boolean>(false);
   const [userNote, setUserNote] = useState<string>('');
 
@@ -39,6 +41,17 @@ export const NewReportPage: React.FC = () => {
 
   const theme = getDomainTheme(chatType);
 
+  const hasDuplicateParticipantNames = useMemo(() => {
+    if (!previewData) return false;
+    const seen = new Set<string>();
+    for (const orig of previewData.participants) {
+      const resolved = (participantAliases[orig] ?? orig).trim().toLowerCase() || orig.toLowerCase();
+      if (seen.has(resolved)) return true;
+      seen.add(resolved);
+    }
+    return false;
+  }, [previewData, participantAliases]);
+
   const handleSelectChatType = (nextType: ChatType) => {
     setChatType(nextType);
     if (!shouldReduceMotion) {
@@ -53,6 +66,7 @@ export const NewReportPage: React.FC = () => {
     setIsPreviewing(true);
     setPreviewData(null);
     setMyName('');
+    setParticipantAliases({});
 
     try {
       const preview = await api.previewUpload(selectedFile);
@@ -103,6 +117,16 @@ export const NewReportPage: React.FC = () => {
     setErrorMsg(null);
 
     try {
+      const aliasesToSend: Record<string, string> = {};
+      if (previewData) {
+        for (const orig of previewData.participants) {
+          const custom = (participantAliases[orig] ?? '').trim();
+          if (custom && custom !== orig) {
+            aliasesToSend[orig] = custom;
+          }
+        }
+      }
+
       const res = await api.createReport({
         file,
         chatType,
@@ -110,6 +134,7 @@ export const NewReportPage: React.FC = () => {
         myName,
         consent: 'true',
         userNote: userNote.trim() || undefined,
+        participantAliases: Object.keys(aliasesToSend).length > 0 ? aliasesToSend : undefined,
       });
       navigate(`/processing/${res.id}`);
     } catch (err: any) {
@@ -220,11 +245,10 @@ export const NewReportPage: React.FC = () => {
                       whileHover={canHover && !shouldReduceMotion ? { y: -2 } : undefined}
                       whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
                       transition={MOTION_SPRING}
-                      className={`relative overflow-hidden text-left p-4 sm:p-6 rounded-[18px] sm:rounded-[20px] border cursor-pointer transition-all duration-150 flex items-center justify-between ${option.bgClass} ${
-                        isSelected
+                      className={`relative overflow-hidden text-left p-4 sm:p-6 rounded-[18px] sm:rounded-[20px] border cursor-pointer transition-all duration-150 flex items-center justify-between ${option.bgClass} ${isSelected
                           ? 'border-[#1C1A33] ring-2 ring-[#1C1A33] shadow-sm'
                           : `${option.borderClass} hover:opacity-95`
-                      }`}
+                        }`}
                     >
                       <GrainOverlay />
                       {isSelected && <AmbientLayer domain={option.type} variant="subtle" />}
@@ -278,7 +302,7 @@ export const NewReportPage: React.FC = () => {
                 Export your chat
               </h1>
               <p className="text-sm sm:text-base text-[#5A5873] mb-6">
-                Quick 10-second export inside WhatsApp — bilkul easy.
+                Quick 10-second export inside WhatsApp - bilkul easy.
               </p>
 
               {/* Platform Selector with Sliding Pill */}
@@ -290,9 +314,8 @@ export const NewReportPage: React.FC = () => {
                       key={platform}
                       type="button"
                       onClick={() => setGuidePlatform(platform)}
-                      className={`relative min-h-[40px] px-6 py-2 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
-                        active ? 'text-white' : 'text-[#5A5873] hover:text-[#1C1A33]'
-                      }`}
+                      className={`relative min-h-[40px] px-6 py-2 rounded-full text-sm font-semibold transition-colors cursor-pointer ${active ? 'text-white' : 'text-[#5A5873] hover:text-[#1C1A33]'
+                        }`}
                     >
                       {active && (
                         <motion.span
@@ -473,7 +496,7 @@ export const NewReportPage: React.FC = () => {
                 <span>Your chat file is deleted right after processing. Long chat? Upload the .zip.</span>
               </div>
 
-              {/* After Upload: Wait — which one are you?, userNote, and Consent */}
+              {/* After Upload: Wait - which one are you?, userNote, and Consent */}
               {previewData && (
                 <motion.div
                   initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
@@ -482,27 +505,32 @@ export const NewReportPage: React.FC = () => {
                   className="mt-6 sm:mt-8 pt-6 border-t border-[#E7E5F0] flex flex-col gap-5 sm:gap-6"
                 >
                   <div>
-                    <label className="block font-heading font-bold text-base sm:text-lg text-[#1C1A33] mb-3">
-                      Wait — which one are you?
+                    <label className="block font-heading font-bold text-base sm:text-lg text-[#1C1A33] mb-1">
+                      Wait - which one are you?
                     </label>
+                    <p className="text-xs sm:text-sm text-[#5A5873] mb-3">
+                      Select yourself, and rename anyone (like &ldquo;You&rdquo;) if you want Cleo to use their real name.
+                    </p>
                     <div className="flex flex-col gap-2.5">
                       {previewData.participants.map((name) => {
                         const chosen = myName === name;
+                        const displayValue =
+                          participantAliases[name] !== undefined ? participantAliases[name] : name;
                         return (
-                          <label
+                          <div
                             key={name}
+                            onClick={() => setMyName(name)}
                             style={
                               chosen
                                 ? { backgroundColor: theme.tint, borderColor: '#1C1A33' }
                                 : undefined
                             }
-                            className={`flex items-center justify-between p-3.5 sm:p-4 rounded-xl cursor-pointer transition-colors duration-150 ${
-                              chosen
+                            className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 p-3.5 sm:p-4 rounded-xl cursor-pointer transition-colors duration-150 ${chosen
                                 ? 'border-[2px]'
                                 : 'border border-[#E7E5F0] bg-white hover:bg-[#F1EDFF]/50'
-                            }`}
+                              }`}
                           >
-                            <div className="flex items-center gap-3">
+                            <label className="flex items-center gap-3 cursor-pointer shrink-0">
                               <input
                                 type="radio"
                                 name="myName"
@@ -510,15 +538,54 @@ export const NewReportPage: React.FC = () => {
                                 onChange={() => setMyName(name)}
                                 className="w-4 h-4 text-[#1C1A33] accent-[#1C1A33]"
                               />
-                              <span className="text-base font-semibold text-[#1C1A33]">{name}</span>
+                              <span className="text-sm font-semibold text-[#1C1A33]">
+                                {chosen ? 'This is me' : name}
+                              </span>
+                            </label>
+
+                            <div
+                              className="flex items-center gap-1.5 flex-1 sm:max-w-[240px] min-w-[140px]"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <Pencil className="w-3.5 h-3.5 text-[#5A5873] shrink-0" aria-hidden="true" />
+                              <input
+                                type="text"
+                                value={displayValue}
+                                maxLength={50}
+                                placeholder={name}
+                                aria-label={`Display name for ${name}`}
+                                onChange={(e) =>
+                                  setParticipantAliases((prev) => ({
+                                    ...prev,
+                                    [name]: e.target.value,
+                                  }))
+                                }
+                                onBlur={() => {
+                                  if ((participantAliases[name] ?? '').trim() === '') {
+                                    setParticipantAliases((prev) => {
+                                      const next = { ...prev };
+                                      delete next[name];
+                                      return next;
+                                    });
+                                  }
+                                }}
+                                className="w-full px-2.5 py-1.5 rounded-lg bg-white/90 border border-[#E7E5F0] text-sm font-semibold text-[#1C1A33] focus:outline-none focus:border-[#1C1A33]"
+                              />
+                              {chosen && (
+                                <span className="text-[#1F7A4D] font-bold text-base sm:text-lg shrink-0 pl-1">
+                                  ✓
+                                </span>
+                              )}
                             </div>
-                            {chosen && (
-                              <span className="text-[#1F7A4D] font-bold text-base sm:text-lg">✓</span>
-                            )}
-                          </label>
+                          </div>
                         );
                       })}
                     </div>
+                    {hasDuplicateParticipantNames && (
+                      <p className="mt-2 text-xs font-semibold text-[#CF3A26]">
+                        Two participants can&apos;t share the same name - pick distinct names.
+                      </p>
+                    )}
                   </div>
 
                   {/* Optional userNote text box (500 chars max with counter) */}
@@ -530,7 +597,7 @@ export const NewReportPage: React.FC = () => {
                       Any context for Cleo before she reads? (optional)
                     </label>
                     <p className="text-xs text-[#5A5873]">
-                      Strictly between us — used only to write your report, then deleted with your chat.
+                      Strictly between us - used only to write your report, then deleted with your chat.
                     </p>
                     <div className="relative">
                       <textarea
@@ -548,7 +615,7 @@ export const NewReportPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Consent checkbox (LEGAL — wording kept verbatim) */}
+                  {/* Consent checkbox (LEGAL - wording kept verbatim) */}
                   <div
                     style={{ backgroundColor: theme.accentSoft, borderColor: theme.tintBorder }}
                     className="p-4 rounded-[16px] border"
@@ -578,7 +645,7 @@ export const NewReportPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  disabled={!file || !previewData || !myName || !consent}
+                  disabled={!file || !previewData || !myName || !consent || hasDuplicateParticipantNames}
                   onClick={() => setCurrentStep(4)}
                   className="btn-chunky-coral w-full sm:w-auto min-h-[48px] px-8 py-3 bg-[#CF3A26] hover:bg-[#B32F1D] text-white font-semibold text-base rounded-full transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
                 >
@@ -643,7 +710,7 @@ export const NewReportPage: React.FC = () => {
                   <div>
                     <div className="font-heading font-bold text-lg sm:text-xl text-[#1C1A33]">Dev</div>
                     <div className="text-xs sm:text-sm text-[#5A5873] mt-0.5 leading-snug">
-                      Full stats-nerd mode — response timings and hard numbers.
+                      Full stats-nerd mode - response timings and hard numbers.
                     </div>
                   </div>
                   <span className="text-[10px] sm:text-xs font-semibold text-[#5A5873] bg-[#E7E5F0] px-2.5 sm:px-3 py-1 rounded-full shrink-0 ml-2">
@@ -656,7 +723,7 @@ export const NewReportPage: React.FC = () => {
                   <div>
                     <div className="font-heading font-bold text-lg sm:text-xl text-[#1C1A33]">Tara</div>
                     <div className="text-xs sm:text-sm text-[#5A5873] mt-0.5 leading-snug">
-                      Chaos-friendly bestie mode — memes, banter, and inside jokes.
+                      Chaos-friendly bestie mode - memes, banter, and inside jokes.
                     </div>
                   </div>
                   <span className="text-[10px] sm:text-xs font-semibold text-[#5A5873] bg-[#E7E5F0] px-2.5 sm:px-3 py-1 rounded-full shrink-0 ml-2">

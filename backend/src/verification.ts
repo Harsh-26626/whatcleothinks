@@ -522,7 +522,7 @@ export function removeFlaggedSentences(
   // 5. Clean closing
   cleaned.closing = (cleaned.closing || []).filter((c) => !isFlaggedSentence(c));
   if (cleaned.closing.length === 0) {
-    cleaned.closing = ['Remember that conversations represent moments in time—honest, imperfect, and human.'];
+    cleaned.closing = ['Remember that conversations represent moments in time-honest, imperfect, and human.'];
   }
 
   return cleaned;

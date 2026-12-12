@@ -9,7 +9,7 @@ import { verifyPatterns } from '../src/patterns.js';
 import { verifyNarrative, removeFlaggedSentences } from '../src/verification.js';
 import { computeLexicalSignals, computeFallbackPeriodTone, runPipeline } from '../src/pipeline.js';
 
-describe('Chunk 13 — Acceptance Tests on Synthetic Long Chat', () => {
+describe('Chunk 13 - Acceptance Tests on Synthetic Long Chat', () => {
   const fixturePath = path.resolve(__dirname, '../../fixtures/long-chat.txt');
   let rawContent: string;
   let parsed: ReturnType<typeof parseChat>;
@@ -36,7 +36,7 @@ describe('Chunk 13 — Acceptance Tests on Synthetic Long Chat', () => {
     it('correctly detects US month-first format and keeps full 2-year range without truncation', () => {
       expect(parsed.dateRange.start).toBe('2023-01-15');
       expect(parsed.dateRange.end).toBe('2024-12-20');
-      
+
       const facts = stats.facts;
       expect(facts.analysedRange.start).toBe('2023-01-15');
       expect(facts.analysedRange.end).toBe('2024-12-20');
@@ -316,7 +316,7 @@ describe('Chunk 13 — Acceptance Tests on Synthetic Long Chat', () => {
       ];
       const sparsePeriods = computePeriods(sparseMessages, parsed.participants);
       expect(sparsePeriods.length).toBeLessThanOrEqual(15);
-      
+
       const emptyPeriod = sparsePeriods.find((p) => p.messages === 0);
       expect(emptyPeriod).toBeDefined();
       expect(emptyPeriod?.silent).toBe(true);
@@ -329,7 +329,7 @@ describe('Chunk 13 — Acceptance Tests on Synthetic Long Chat', () => {
     it('runs the long chat pipeline to completion inside job timeout (< 240s)', async () => {
       const periods = computePeriods(parsed.messages, parsed.participants);
       const monthly = computeMonthlyStats(parsed.messages, parsed.participants);
-      
+
       const startTime = Date.now();
       // Test pipeline flow on 3,000+ messages
       const report = await runPipeline(

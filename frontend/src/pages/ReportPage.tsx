@@ -12,6 +12,7 @@ import { Sticker } from '../components/Sticker';
 import { AmbientLayer, Burst, DomainTheme } from '../components/shared';
 import { getDomainTheme } from '../theme/domainThemes';
 import { MOTION_DURATIONS, MOTION_EASE, MOTION_SPRING } from '../motion';
+import { WrappedShareModal } from '../wrapped/WrappedShareModal';
 
 type ReportTab = 'stats' | 'monthly' | 'narrative';
 
@@ -65,6 +66,7 @@ export const ReportPage: React.FC = () => {
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showWrappedShareModal, setShowWrappedShareModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const [isFirstOpen, setIsFirstOpen] = useState<boolean>(false);
@@ -295,10 +297,12 @@ export const ReportPage: React.FC = () => {
         {/* Domain-tinted Header with AmbientLayer & First-Open Sequence */}
         <header
           style={{ backgroundColor: theme.tint }}
-          className="relative overflow-hidden w-full border-b border-[#E7E5F0] py-6 sm:py-10 md:py-12"
+          className="relative z-40 w-full border-b border-[#E7E5F0] py-6 sm:py-10 md:py-12"
         >
-          <GrainOverlay />
-          <AmbientLayer calm={isCalmReport} />
+          <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+            <GrainOverlay />
+            <AmbientLayer calm={isCalmReport} />
+          </div>
           <div className="relative z-10 max-w-[1100px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
             <div className="relative">
               <Burst
@@ -348,8 +352,20 @@ export const ReportPage: React.FC = () => {
               </motion.p>
             </div>
 
-            {/* Actions: Print and ... menu */}
+            {/* Actions: Play Wrapped, Print and ... menu */}
             <div className="flex items-center gap-2 sm:gap-3 no-print shrink-0 self-end sm:self-auto">
+              <Link
+                to={`/reports/${report.id}/wrapped`}
+                onClick={() => {
+                  if (typeof document !== 'undefined' && !document.fullscreenElement) {
+                    document.documentElement.requestFullscreen?.().catch(() => {});
+                  }
+                }}
+                className="btn-chunky-coral min-h-[40px] sm:min-h-[44px] px-4 sm:px-5 py-1.5 bg-[#CF3A26] hover:bg-[#B32F1D] rounded-full text-xs sm:text-sm font-semibold text-white inline-flex items-center justify-center transition-colors"
+              >
+                Play Wrapped
+              </Link>
+
               <button
                 onClick={handlePrint}
                 className="min-h-[40px] sm:min-h-[44px] px-4 sm:px-5 py-1.5 bg-white border-[1.5px] border-[#1C1A33] rounded-full text-xs sm:text-sm font-semibold text-[#1C1A33] hover:bg-[#F1EDFF] transition-colors"
@@ -373,6 +389,16 @@ export const ReportPage: React.FC = () => {
                     role="menu"
                     className="absolute right-0 mt-2 w-48 bg-white border border-[#E7E5F0] rounded-xl shadow-[0_8px_24px_rgba(28,26,51,0.08)] py-1.5 z-50"
                   >
+                    <button
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setShowWrappedShareModal(true);
+                      }}
+                      className="w-full text-left px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#1C1A33] hover:bg-[#F1EDFF] transition-colors"
+                    >
+                      Wrapped link
+                    </button>
                     <button
                       role="menuitem"
                       onClick={() => {
@@ -531,6 +557,12 @@ export const ReportPage: React.FC = () => {
             )}
           </div>
         </main>
+
+        <WrappedShareModal
+          open={showWrappedShareModal}
+          onClose={() => setShowWrappedShareModal(false)}
+          report={report}
+        />
 
         {/* Delete Confirmation Modal */}
         <AnimatePresence>

@@ -10,6 +10,12 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const { user } = useAuth();
   const location = useLocation();
   const isLanding = location.pathname === '/';
+  const isWrappedFullscreen =
+    location.pathname.endsWith('/wrapped') || location.pathname.startsWith('/w/');
+
+  if (isWrappedFullscreen) {
+    return <div className="min-h-screen bg-[#1C1A33] text-white">{children}</div>;
+  }
 
   return (
     <div className="min-h-screen bg-white text-[#1C1A33] flex flex-col font-sans overflow-x-hidden">

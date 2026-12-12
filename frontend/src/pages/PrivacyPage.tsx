@@ -17,7 +17,7 @@ export const PrivacyPage: React.FC = () => {
     'Your report is saved to your account until you delete it.',
     'Reports can include short quotes from your chat.',
     'You can delete any report, or your whole account, at any time.',
-    'Nothing is shared with the people in the chat, and nothing is sold.',
+    'Nothing from your report is ever shared with the people in the chat unless you explicitly create a Wrapped share link, which only includes headline stats and positive highlights and can be turned off at any time — and nothing is ever sold.',
   ];
 
   return (

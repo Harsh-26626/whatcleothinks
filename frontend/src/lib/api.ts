@@ -7,6 +7,7 @@ import {
   User,
 } from '../types';
 import { SAMPLE_REPORT, SAMPLE_REPORT_V2 } from '../fixtures/sampleReport';
+import type { DisplayNameMode, WrappedSnapshot } from '../wrapped/wrappedSnapshot';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
@@ -205,11 +206,14 @@ export const api = {
     myName: string;
     consent: string;
     userNote?: string;
+    participantAliases?: Record<string, string>;
   }): Promise<{ id: string }> {
     if (USE_MOCK) {
       await new Promise((r) => setTimeout(r, 800));
       const newId = 'rep-' + Date.now();
       mockJobStageIndex = 0;
+      const meeraName = params.participantAliases?.['Meera'] || 'Meera';
+      const aaravName = params.participantAliases?.['Aarav'] || 'Aarav';
       const createdReport: Report = {
         ...SAMPLE_REPORT,
         id: newId,
@@ -218,8 +222,8 @@ export const api = {
         status: 'queued',
         stage: 'queued',
         participants: [
-          { name: 'Meera', isMe: params.myName === 'Meera' },
-          { name: 'Aarav', isMe: params.myName === 'Aarav' },
+          { name: meeraName, isMe: params.myName === 'Meera' },
+          { name: aaravName, isMe: params.myName === 'Aarav' },
         ],
         createdAt: new Date().toISOString(),
       };
@@ -233,6 +237,9 @@ export const api = {
     formData.append('persona', params.persona || 'cleo');
     formData.append('myName', params.myName);
     formData.append('consent', params.consent);
+    if (params.participantAliases && Object.keys(params.participantAliases).length > 0) {
+      formData.append('participantAliases', JSON.stringify(params.participantAliases));
+    }
     if (params.userNote) {
       formData.append('userNote', params.userNote);
     }
@@ -310,6 +317,85 @@ export const api = {
     });
     setToken(null);
     localStorage.removeItem('whatcleo_user');
+  },
+
+  async getWrappedShare(reportId: string): Promise<{
+    active: boolean;
+    displayOptions?: { nameMode: DisplayNameMode; includeNamesInPreview?: boolean };
+    createdAt?: string;
+    viewCount?: number;
+  }> {
+    if (USE_MOCK) {
+      try {
+        const raw = localStorage.getItem(`whatcleo_wrapped_share_${reportId}`);
+        if (!raw) return { active: false };
+        const parsed = JSON.parse(raw);
+        return {
+          active: true,
+          displayOptions: {
+            nameMode: parsed.nameMode || 'report',
+            includeNamesInPreview: parsed.nameMode !== 'generic',
+          },
+          createdAt: parsed.createdAt,
+        };
+      } catch {
+        return { active: false };
+      }
+    }
+    return request(`/api/reports/${reportId}/wrapped-share`);
+  },
+
+  async upsertWrappedShare(
+    reportId: string,
+    options: { nameMode: DisplayNameMode; includeNamesInPreview?: boolean; rotate?: boolean }
+  ): Promise<{
+    active: boolean;
+    token?: string;
+    displayOptions: { nameMode: DisplayNameMode; includeNamesInPreview?: boolean };
+    createdAt: string;
+  }> {
+    if (USE_MOCK) {
+      return {
+        active: true,
+        displayOptions: {
+          nameMode: options.nameMode,
+          includeNamesInPreview: options.includeNamesInPreview ?? options.nameMode !== 'generic',
+        },
+        createdAt: new Date().toISOString(),
+      };
+    }
+    return request(`/api/reports/${reportId}/wrapped-share`, {
+      method: 'POST',
+      body: JSON.stringify(options),
+    });
+  },
+
+  async revokeWrappedShare(reportId: string): Promise<void> {
+    if (USE_MOCK) {
+      return;
+    }
+    await request(`/api/reports/${reportId}/wrapped-share`, {
+      method: 'DELETE',
+    });
+  },
+
+  async getPublicWrapped(token: string): Promise<WrappedSnapshot> {
+    if (USE_MOCK) {
+      const raw = localStorage.getItem(`whatcleo_public_wrapped_${token}`);
+      if (!raw) {
+        throw new ApiRequestError('not_found', 'This Wrapped link is not available.', 404);
+      }
+      return JSON.parse(raw) as WrappedSnapshot;
+    }
+    const res = await fetch(`${API_URL}/api/public/wrapped/${encodeURIComponent(token)}`, {
+      method: 'GET',
+      referrerPolicy: 'no-referrer',
+    });
+    if (!res.ok) {
+      throw new ApiRequestError('not_found', 'This Wrapped link is not available.', res.status);
+    }
+    const data = await res.json();
+    return data.snapshot as WrappedSnapshot;
   },
 };
 

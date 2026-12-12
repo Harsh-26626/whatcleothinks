@@ -9,7 +9,7 @@ import { runPipeline } from '../src/pipeline.js';
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
-describe('Chunk 13 — Live Pipeline Acceptance Test', () => {
+describe('Chunk 13 - Live Pipeline Acceptance Test', () => {
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
   const fixturePath = path.resolve(__dirname, '../../fixtures/long-chat.txt');
 

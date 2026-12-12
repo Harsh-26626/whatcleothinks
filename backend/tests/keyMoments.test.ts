@@ -8,7 +8,7 @@ import { computePeriods } from '../src/periods.js';
 import { parseChat } from '../src/parser.js';
 import { Message, Period, FactsObject } from '../src/types.js';
 
-describe('Chunk 5 — Key-Moment Ranking & Transcript Formatting', () => {
+describe('Chunk 5 - Key-Moment Ranking & Transcript Formatting', () => {
   it('1. scoreMessage accurately scores each individual signal and combinations', () => {
     const silenceIds = new Set<number>([42]);
     const recordDay = '2024-05-15';

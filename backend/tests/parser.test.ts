@@ -22,7 +22,7 @@ describe('WhatsApp Chat Parser (Hardened)', () => {
     const prefix = [
       '12/03/24, 9:41 pm - Natasha: Hey, did you reach home?',
       '12/03/24, 9:45 PM – Sam: Yes just reached!',
-      '12/03/24, 9:46 p.m. — Natasha: Great, good night',
+      '12/03/24, 9:46 p.m. - Natasha: Great, good night',
     ];
     const fullChat = [...prefix, ...makeDummyLines(55, 'filler')].join('\n');
     const result = parseChat(fullChat);

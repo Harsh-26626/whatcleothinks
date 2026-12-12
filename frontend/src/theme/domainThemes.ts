@@ -58,13 +58,13 @@ export const DOMAIN_THEMES: Record<DomainKey, DomainThemeConfig> = {
     reactions: ['😍', '🫠', '🫣', '✨', '😭'],
     burstKind: 'hearts',
     cleoQuips: [
-      'No bias here — bas jo chat mein tha, wahi likha hai.',
+      'No bias here - bas jo chat mein tha, wahi likha hai.',
       '2am messages never lie, tbh.',
-      'Warm moments + quiet pauses — dono matter karte hain.',
+      'Warm moments + quiet pauses - dono matter karte hain.',
       'Reading between the "okay" and the "achha" since day one.',
     ],
     calmQuips: [
-      'Take your time with this read — there is no rush.',
+      'Take your time with this read - there is no rush.',
       'Looking at old chats can feel heavy. Pause whenever you want.',
     ],
     vibeCheck: {
@@ -95,9 +95,9 @@ export const DOMAIN_THEMES: Record<DomainKey, DomainThemeConfig> = {
     },
     microcopy: {
       loading: 'Reading every late-night text… ek second.',
-      empty: 'Abhi kuch nahi hai — drop a chat to see the real story.',
-      statsIntro: 'Effort, timing, aur late-night hours — sab numbers mein.',
-      overTimeIntro: 'Warmth, distance, aur turning points — month by month.',
+      empty: 'Abhi kuch nahi hai - drop a chat to see the real story.',
+      statsIntro: 'Effort, timing, aur late-night hours - sab numbers mein.',
+      overTimeIntro: 'Warmth, distance, aur turning points - month by month.',
       narrativeIntro: 'Cleo ki honest, bina filter waali read.',
     },
   },
@@ -115,10 +115,10 @@ export const DOMAIN_THEMES: Record<DomainKey, DomainThemeConfig> = {
       'True friendship = 40 reels + zero context at 1am.',
       'Half of this chat is inside jokes aur mujhe sab samajh aa gaya.',
       'Effort shows up even in one-word replies.',
-      'Zero drama filter — just your friendship timeline.',
+      'Zero drama filter - just your friendship timeline.',
     ],
     calmQuips: [
-      'Friendships go through quiet seasons too — take your time reading.',
+      'Friendships go through quiet seasons too - take your time reading.',
       'Every phase had its own pace. Pause anytime you like.',
     ],
     vibeCheck: {
@@ -149,7 +149,7 @@ export const DOMAIN_THEMES: Record<DomainKey, DomainThemeConfig> = {
     },
     microcopy: {
       loading: 'Catching up on all the inside jokes…',
-      empty: 'No friendship receipts yet — upload a chat!',
+      empty: 'No friendship receipts yet - upload a chat!',
       statsIntro: 'Who carries the banter and who replies in two seconds.',
       overTimeIntro: 'How the friendship pace shifted across the months.',
       narrativeIntro: 'What Cleo noticed about your dynamic.',
@@ -172,7 +172,7 @@ export const DOMAIN_THEMES: Record<DomainKey, DomainThemeConfig> = {
       'Main-character energy detected across multiple threads.',
     ],
     calmQuips: [
-      'Group dynamics shift fast across semesters — take your time reading.',
+      'Group dynamics shift fast across semesters - take your time reading.',
       'Pause whenever you need a break.',
     ],
     vibeCheck: {
@@ -181,7 +181,7 @@ export const DOMAIN_THEMES: Record<DomainKey, DomainThemeConfig> = {
         {
           id: 'iconic',
           label: 'Iconic chaos 🔥',
-          reply: 'Peak group chat history — framed in data forever.',
+          reply: 'Peak group chat history - framed in data forever.',
         },
         {
           id: 'calledout',
@@ -197,13 +197,13 @@ export const DOMAIN_THEMES: Record<DomainKey, DomainThemeConfig> = {
           id: 'quiet',
           label: 'Quietly nostalgic',
           calm: true,
-          reply: 'Groups change as people move on — glad you have this snapshot.',
+          reply: 'Groups change as people move on - glad you have this snapshot.',
         },
       ],
     },
     microcopy: {
       loading: 'Scanning the group chaos… sabr rakho.',
-      empty: 'Group chat khaali hai — upload an export to start.',
+      empty: 'Group chat khaali hai - upload an export to start.',
       statsIntro: 'Who starts the plans, who lurks, and peak hostel hours.',
       overTimeIntro: 'Exam spikes, fest rushes, and quiet weeks over time.',
       narrativeIntro: 'Every role in the group, called out kindly.',
@@ -224,7 +224,7 @@ export const DOMAIN_THEMES: Record<DomainKey, DomainThemeConfig> = {
       'Patterns show up clearest when you zoom out.',
     ],
     calmQuips: [
-      'Take your time — pause whenever you need.',
+      'Take your time - pause whenever you need.',
       'Old messages can carry weight; read at your own pace.',
     ],
     vibeCheck: {
@@ -250,7 +250,7 @@ export const DOMAIN_THEMES: Record<DomainKey, DomainThemeConfig> = {
     },
     microcopy: {
       loading: 'Cleo is reading your chat…',
-      empty: 'Nothing here yet — upload a WhatsApp export to begin.',
+      empty: 'Nothing here yet - upload a WhatsApp export to begin.',
       statsIntro: 'Every pattern in numbers, without the guesswork.',
       overTimeIntro: 'How this conversation moved over time.',
       narrativeIntro: "Cleo's honest reflection, backed by quotes.",

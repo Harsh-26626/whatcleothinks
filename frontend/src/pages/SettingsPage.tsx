@@ -64,7 +64,7 @@ export const SettingsPage: React.FC = () => {
           Settings
         </h1>
         <p className="text-sm sm:text-base text-[#5A5873] mt-1.5 sm:mt-2">
-          Your account, saved reports, and delete controls — all in one spot.
+          Your account, saved reports, and delete controls - all in one spot.
         </p>
       </div>
 
