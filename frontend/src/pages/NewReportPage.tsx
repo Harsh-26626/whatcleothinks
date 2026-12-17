@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Pencil } from 'lucide-react';
 import { ChatType, UploadPreview } from '../types';
@@ -60,8 +60,9 @@ export const NewReportPage: React.FC = () => {
   };
 
   const handleFileChange = async (selectedFile: File) => {
-    if (!selectedFile) return;
+    if (!selectedFile || isPreviewing) return;
     setErrorMsg(null);
+    setConsent(false);
     setFile(selectedFile);
     setIsPreviewing(true);
     setPreviewData(null);
@@ -438,20 +439,20 @@ export const NewReportPage: React.FC = () => {
               <h1 className="font-heading font-bold text-[26px] xs:text-[30px] sm:text-[40px] text-[#1C1A33] tracking-tight mb-2 leading-tight">
                 Upload your chat
               </h1>
-              <p className="text-sm sm:text-base text-[#5A5873] mb-6">
-                Cleo reads your file once to write the report, then deletes it right away.
+              <p id="upload-privacy" className="text-sm sm:text-base text-[#5A5873] mb-6">
+                Choosing a file sends it to Cleo for preview. If you continue to AI analysis, your chat text and any optional note go to an AI provider. Your saved report may include short quotes.{' '}
+                <Link to="/privacy" className="font-semibold text-[#1C1A33] underline underline-offset-2">Privacy policy</Link>
               </p>
 
               {/* Domain-Tinted 2px Dashed Drop Zone */}
               <div
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
                 style={{
                   backgroundColor: theme.tint,
                   borderColor: file ? '#1C1A33' : theme.accent,
                 }}
-                className="relative overflow-hidden border-2 border-dashed rounded-[20px] p-6 sm:p-12 text-center cursor-pointer transition-all duration-150"
+                className="relative overflow-hidden border-2 border-dashed rounded-[20px] p-6 sm:p-12 text-center"
               >
                 <GrainOverlay />
                 <AmbientLayer domain={theme.key} variant="subtle" />
@@ -460,9 +461,11 @@ export const NewReportPage: React.FC = () => {
                   type="file"
                   accept=".txt,.zip"
                   className="hidden"
-                  onChange={(e) =>
-                    e.target.files && e.target.files[0] && handleFileChange(e.target.files[0])
-                  }
+                  onChange={(e) => {
+                    const selected = e.currentTarget.files?.[0];
+                    e.currentTarget.value = '';
+                    if (selected) void handleFileChange(selected);
+                  }}
                 />
 
                 {isPreviewing ? (
@@ -475,7 +478,7 @@ export const NewReportPage: React.FC = () => {
                       {file.name}
                     </p>
                     <p className="text-xs text-[#5A5873] mt-1 font-medium">
-                      {(file.size / 1024).toFixed(1)} KB · Tap to change file
+                      {(file.size / 1024).toFixed(1)} KB
                     </p>
                   </div>
                 ) : (
@@ -483,17 +486,17 @@ export const NewReportPage: React.FC = () => {
                     <p className="font-heading font-bold text-lg sm:text-xl text-[#1C1A33]">
                       Drop your .txt or .zip export here
                     </p>
-                    <p className="text-xs sm:text-sm text-[#5A5873] mt-1 font-medium">
-                      Or tap to pick it from your files.
-                    </p>
                   </div>
                 )}
-              </div>
-
-              {/* Short note on privacy below drop zone */}
-              <div className="mt-4 p-3 bg-[#FFF3C9] rounded-[16px] text-xs sm:text-sm font-semibold text-[#1C1A33] flex items-center justify-center gap-2 text-center border border-[#ECD996]/60">
-                <span>🔒</span>
-                <span>Your chat file is deleted right after processing. Long chat? Upload the .zip.</span>
+                <button
+                  type="button"
+                  aria-describedby="upload-privacy"
+                  disabled={isPreviewing}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="relative z-10 mt-3 min-h-[44px] px-5 rounded-full border border-[#1C1A33] bg-white text-sm font-semibold text-[#1C1A33] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C1A33] disabled:opacity-60"
+                >
+                  {file && !isPreviewing ? 'Change file' : 'Choose a file'}
+                </button>
               </div>
 
               {/* After Upload: Wait - which one are you?, userNote, and Consent */}
@@ -597,7 +600,7 @@ export const NewReportPage: React.FC = () => {
                       Any context for Cleo before she reads? (optional)
                     </label>
                     <p className="text-xs text-[#5A5873]">
-                      Strictly between us - used only to write your report, then deleted with your chat.
+                      If you include a note, it goes to the AI provider with your chat text.
                     </p>
                     <div className="relative">
                       <textarea

@@ -1,6 +1,6 @@
 import { Report } from '../types';
 
-export const SAMPLE_REPORT: Report = {
+export const SAMPLE_REPORT: Report & Required<Pick<Report, 'stats' | 'monthly'>> = {
   id: "8f9b42e6-7b89-4d62-9e23-3e74b5c719a0",
   title: "Aarav and Meera",
   chatType: "romance",

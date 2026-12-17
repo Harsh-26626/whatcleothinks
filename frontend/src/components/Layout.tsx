@@ -13,6 +13,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const isWrappedFullscreen =
     location.pathname.endsWith('/wrapped') || location.pathname.startsWith('/w/');
 
+  if (isLanding) {
+    return <main className="min-h-screen bg-white font-sans">{children}</main>;
+  }
+
   if (isWrappedFullscreen) {
     return <div className="min-h-screen bg-[#1C1A33] text-white">{children}</div>;
   }
@@ -21,12 +25,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     <div className="min-h-screen bg-white text-[#1C1A33] flex flex-col font-sans overflow-x-hidden">
       <Navbar />
 
-      {/* Main Content Area: landing hero bleeds behind the floating island; other routes clear it */}
-      <main
-        className={`flex-1 w-full flex flex-col overflow-x-hidden ${
-          isLanding ? '' : 'pt-[var(--header-height)]'
-        }`}
-      >
+      <main className="flex-1 w-full flex flex-col overflow-x-hidden pt-[var(--header-height)]">
         {children}
       </main>
 
@@ -66,7 +65,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
 
             <div className="text-xs text-white/50 text-center sm:text-right">
-              An honest, zero-bias mirror for your chats.
+              A month-by-month look at your WhatsApp chat.
             </div>
           </div>
         </Reveal>
